@@ -133,3 +133,40 @@ BEGIN
     WHERE idEvaluacion = @idEvaluacion;
 END
 GO
+
+-- Nombre: VidaU.sp_Evaluacion_PromedioResennia
+-- Descripción: Calcula el promedio y la cantidad de evaluaciones de una reseña.
+-- Parámetro: @idResennia, identificador de la reseña.
+-- Autor: Kendal
+-- SOLO LECTURA: no necesita una transacción explícita.
+
+CREATE OR ALTER PROCEDURE VidaU.sp_Evaluacion_PromedioResennia
+    @idResennia INT
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    BEGIN TRY
+        IF NOT EXISTS
+        (
+            SELECT 1
+            FROM VidaU.Resennia
+            WHERE idResennia = @idResennia
+        )
+            THROW 50026, 'La reseña indicada no existe.', 1;
+
+        SELECT
+            r.idResennia,
+            CAST(AVG(e.Calificacion) AS DECIMAL(3,2)) AS CalificacionGeneral,
+            COUNT(e.idEvaluacion) AS TotalEvaluaciones
+        FROM VidaU.Resennia AS r
+        LEFT JOIN VidaU.Evaluacion AS e
+            ON e.idResennia = r.idResennia
+        WHERE r.idResennia = @idResennia
+        GROUP BY r.idResennia;
+    END TRY
+    BEGIN CATCH
+        THROW;
+    END CATCH
+END
+GO

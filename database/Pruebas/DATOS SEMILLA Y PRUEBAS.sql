@@ -563,14 +563,9 @@ EXEC VidaU.sp_Bitacora_Consultar;
 EXEC VidaU.sp_Bitacora_ConsultarPorId @idBitacora = @idBitacora;
 
 PRINT '=== PRUEBA 26: PROMEDIO DE CALIFICACIONES DE LA RESEÑA ===';
--- No existe sp_Evaluacion_PromedioResennia en los archivos 01 al 20.
--- El promedio se obtiene con una consulta sobre las evaluaciones registradas.
-SELECT idResennia,
-       COUNT(*) AS TotalEvaluaciones,
-       CAST(AVG(Calificacion) AS DECIMAL(3,2)) AS CalificacionPromedio
-FROM VidaU.Evaluacion
-WHERE idResennia = @idResennia
-GROUP BY idResennia;
+-- Calcula el promedio usando el procedimiento almacenado de evaluaciones.
+EXEC VidaU.sp_Evaluacion_PromedioResennia
+    @idResennia = @idResennia;
 
 PRINT '=== PRUEBA 27: VIGENCIA DE LA SUSCRIPCIÓN ===';
 -- Este procedimiento se crea en Funciones.sql; se ejecuta solo si está instalado.

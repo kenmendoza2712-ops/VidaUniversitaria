@@ -471,16 +471,16 @@ BEGIN
 END
 GO
  
--- Consulta una carrera por id, o todas si @idCarrera es NULL.
--- SOLO LECTURA: NO NECESITA TRANSACCION EXPLICITA
+-- Consulta todas las carreras.
+-- SOLO LECTURA: no necesita una transacción explícita.
 CREATE OR ALTER PROCEDURE VidaU.sp_Carrera_Consultar
-    AS
+AS
 BEGIN
     SET NOCOUNT ON;
 
-    SELECT idPlan, Nombre, Descripcion, Monto
-    FROM VidaU.[Plan]
-    ORDER BY idPlan;
+    SELECT idCarrera, Nombre, Descripcion
+    FROM VidaU.Carrera
+    ORDER BY idCarrera;
 END
 GO
 --5.Consulta una carrera por id. Lanza 50002 si no existe.

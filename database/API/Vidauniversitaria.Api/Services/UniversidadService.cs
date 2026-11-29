@@ -17,15 +17,24 @@ public sealed class UniversidadService : IUniversidadService
     }
 
     /// <summary>
-    /// Consulta todas las universidades o una universidad por su identificador.
+    /// Consulta todas las universidades o una universidad por su identificador,
+    /// utilizando un procedimiento almacenado distinto para cada operación.
     /// </summary>
     public async Task<List<UniversidadRespuestaDto>> ConsultarAsync(
         int? idUniversidad,
         CancellationToken cancellationToken)
     {
+        if (idUniversidad is null)
+        {
+            return await _context.Database
+                .SqlQuery<UniversidadRespuestaDto>(
+                    $"EXEC VidaU.sp_Universidad_Consultar")
+                .ToListAsync(cancellationToken);
+        }
+
         return await _context.Database
             .SqlQuery<UniversidadRespuestaDto>(
-                $"EXEC VidaU.sp_Universidad_Consultar @idUniversidad = {idUniversidad}")
+                $"EXEC VidaU.sp_Universidad_ConsultarPorId @idUniversidad = {idUniversidad.Value}")
             .ToListAsync(cancellationToken);
     }
 }

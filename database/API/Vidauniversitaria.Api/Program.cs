@@ -1,8 +1,15 @@
 using Microsoft.EntityFrameworkCore;
-using Vidauniversitaria.Api.Data;
-using Vidauniversitaria.Api.Services;
 using NSwag.AspNetCore;
+using Vidauniversitaria.Api.Data;
 using Vidauniversitaria.Api.Data.Scaffold;
+using Vidauniversitaria.Api.Services.Carreras;
+using Vidauniversitaria.Api.Services.Cursos;
+using Vidauniversitaria.Api.Services.Planes;
+using Vidauniversitaria.Api.Services.Profesores;
+using Vidauniversitaria.Api.Services.Sedes;
+using Vidauniversitaria.Api.Services.Universidades;
+using Vidauniversitaria.Api.Services.Suscripciones;
+
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -27,6 +34,12 @@ builder.Services.AddDbContext<VidaUniversitariaScaffoldContext>(options =>
 
 // Crea una instancia del servicio por cada solicitud HTTP.
 builder.Services.AddScoped<IUniversidadService, UniversidadService>();
+builder.Services.AddScoped<IPlanService, PlanService>();
+builder.Services.AddScoped<ICarreraService, CarreraService>();
+builder.Services.AddScoped<ICursoService, CursoService>();
+builder.Services.AddScoped<IProfesorService, ProfesorService>();
+builder.Services.AddScoped<ISedeService, SedeService>();
+builder.Services.AddScoped<ISuscripcionService, SuscripcionService>();
 
 var app = builder.Build();
 

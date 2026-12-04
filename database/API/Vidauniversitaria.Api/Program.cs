@@ -9,7 +9,14 @@ using Vidauniversitaria.Api.Services.Profesores;
 using Vidauniversitaria.Api.Services.Sedes;
 using Vidauniversitaria.Api.Services.Universidades;
 using Vidauniversitaria.Api.Services.Suscripciones;
-
+using Vidauniversitaria.Api.Services.Lecciones;
+using Vidauniversitaria.Api.Services.Estudiantes;
+using Vidauniversitaria.Api.Services.Matriculas;
+using Vidauniversitaria.Api.Services.Resennias;
+using Vidauniversitaria.Api.Services.Evaluaciones;
+using Vidauniversitaria.Api.Services.UniversidadProfesores;
+using Vidauniversitaria.Api.Services.SedeCarreras;
+using Vidauniversitaria.Api.Services.CarreraCursos;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -40,6 +47,16 @@ builder.Services.AddScoped<ICursoService, CursoService>();
 builder.Services.AddScoped<IProfesorService, ProfesorService>();
 builder.Services.AddScoped<ISedeService, SedeService>();
 builder.Services.AddScoped<ISuscripcionService, SuscripcionService>();
+builder.Services.AddScoped<ILeccionService, LeccionService>();
+builder.Services.AddScoped<IEstudianteService, EstudianteService>();
+builder.Services.AddScoped<IMatriculaService, MatriculaService>();
+builder.Services.AddScoped<IResenniaService, ResenniaService>();
+builder.Services.AddScoped<IEvaluacionService, EvaluacionService>();
+builder.Services.AddScoped<IUniversidadProfesorService, UniversidadProfesorService>();
+builder.Services.AddScoped<ISedeCarreraService, SedeCarreraService>();
+builder.Services.AddScoped<ICarreraCursoService, CarreraCursoService>();
+
+
 
 var app = builder.Build();
 

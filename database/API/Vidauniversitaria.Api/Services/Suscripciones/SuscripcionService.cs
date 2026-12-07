@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using Vidauniversitaria.Api.Data.Scaffold;
 using Vidauniversitaria.Api.DTOs.Suscripciones;
 
@@ -22,10 +22,11 @@ public sealed class SuscripcionService : ISuscripcionService
     public async Task<List<SuscripcionRespuestaDto>> ConsultarAsync(
         CancellationToken cancellationToken)
     {
-        return await _context.Database
+        var resultados = await _context.Database
             .SqlQuery<SuscripcionRespuestaDto>(
                 $"EXEC VidaU.sp_Suscripcion_Consultar")
             .ToListAsync(cancellationToken);
+        return resultados;
     }
 
     /// <summary>
@@ -35,10 +36,12 @@ public sealed class SuscripcionService : ISuscripcionService
         int idSuscripcion,
         CancellationToken cancellationToken)
     {
-        return await _context.Database
+        var resultados = await _context.Database
             .SqlQuery<SuscripcionRespuestaDto>(
                 $"EXEC VidaU.sp_Suscripcion_ConsultarPorId @idSuscripcion = {idSuscripcion}")
-            .SingleAsync(cancellationToken);
+            .ToListAsync(cancellationToken);
+
+        return resultados.Single();
     }
 
     /// <summary>
@@ -48,11 +51,12 @@ public sealed class SuscripcionService : ISuscripcionService
         SuscripcionCrearDto suscripcion,
         CancellationToken cancellationToken)
     {
-        var resultado = await _context.Database
+        var resultados = await _context.Database
             .SqlQuery<SuscripcionCreacionRespuestaDto>(
                 $"EXEC VidaU.sp_Suscripcion_Agregar @idUniversidad = {suscripcion.IdUniversidad}, @idPlan = {suscripcion.IdPlan}, @Estado = {suscripcion.Estado}, @FechaInicio = {suscripcion.FechaInicio}, @FechaFin = {suscripcion.FechaFin}")
-            .SingleAsync(cancellationToken);
+            .ToListAsync(cancellationToken);
 
+        var resultado = resultados.Single();
         return resultado.IdSuscripcion;
     }
 

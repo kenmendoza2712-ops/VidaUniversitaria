@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using Vidauniversitaria.Api.Data.Scaffold;
 using Vidauniversitaria.Api.DTOs.UniversidadProfesores;
 
@@ -24,10 +24,11 @@ public sealed class UniversidadProfesorService : IUniversidadProfesorService
         int? idProfesor,
         CancellationToken cancellationToken)
     {
-        return await _context.Database
+        var resultados = await _context.Database
             .SqlQuery<UniversidadProfesorRespuestaDto>(
                 $"EXEC VidaU.sp_Universidad_Profesor_Consultar @idUniversidad = {idUniversidad}, @idProfesor = {idProfesor}")
             .ToListAsync(cancellationToken);
+        return resultados;
     }
 
     /// <summary>
@@ -38,10 +39,12 @@ public sealed class UniversidadProfesorService : IUniversidadProfesorService
         int idProfesor,
         CancellationToken cancellationToken)
     {
-        return await _context.Database
+        var resultados = await _context.Database
             .SqlQuery<UniversidadProfesorRespuestaDto>(
                 $"EXEC VidaU.sp_Universidad_Profesor_ConsultarPorId @idUniversidad = {idUniversidad}, @idProfesor = {idProfesor}")
-            .SingleAsync(cancellationToken);
+            .ToListAsync(cancellationToken);
+
+        return resultados.Single();
     }
 
     /// <summary>

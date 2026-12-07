@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using Vidauniversitaria.Api.Data.Scaffold;
 using Vidauniversitaria.Api.DTOs.Lecciones;
 
@@ -22,10 +22,11 @@ public sealed class LeccionService : ILeccionService
     public async Task<List<LeccionRespuestaDto>> ConsultarAsync(
         CancellationToken cancellationToken)
     {
-        return await _context.Database
+        var resultados = await _context.Database
             .SqlQuery<LeccionRespuestaDto>(
                 $"EXEC VidaU.sp_Leccion_Consultar")
             .ToListAsync(cancellationToken);
+        return resultados;
     }
 
     /// <summary>
@@ -35,10 +36,12 @@ public sealed class LeccionService : ILeccionService
         int idLeccion,
         CancellationToken cancellationToken)
     {
-        return await _context.Database
+        var resultados = await _context.Database
             .SqlQuery<LeccionRespuestaDto>(
                 $"EXEC VidaU.sp_Leccion_ConsultarPorId @idLeccion = {idLeccion}")
-            .SingleAsync(cancellationToken);
+            .ToListAsync(cancellationToken);
+
+        return resultados.Single();
     }
 
     /// <summary>
@@ -48,11 +51,12 @@ public sealed class LeccionService : ILeccionService
         LeccionCrearDto leccion,
         CancellationToken cancellationToken)
     {
-        var resultado = await _context.Database
+        var resultados = await _context.Database
             .SqlQuery<LeccionCreacionRespuestaDto>(
                 $"EXEC VidaU.sp_Leccion_Agregar @idCurso = {leccion.IdCurso}, @idProfesor = {leccion.IdProfesor}, @Horario = {leccion.Horario}, @Aula = {leccion.Aula}, @Cupo = {leccion.Cupo}")
-            .SingleAsync(cancellationToken);
+            .ToListAsync(cancellationToken);
 
+        var resultado = resultados.Single();
         return resultado.IdLeccion;
     }
 

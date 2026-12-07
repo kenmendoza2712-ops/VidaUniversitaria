@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using Vidauniversitaria.Api.Data.Scaffold;
 using Vidauniversitaria.Api.DTOs.Profesores;
 
@@ -22,10 +22,11 @@ public sealed class ProfesorService : IProfesorService
     public async Task<List<ProfesorRespuestaDto>> ConsultarAsync(
         CancellationToken cancellationToken)
     {
-        return await _context.Database
+        var resultados = await _context.Database
             .SqlQuery<ProfesorRespuestaDto>(
                 $"EXEC VidaU.sp_Profesor_Consultar")
             .ToListAsync(cancellationToken);
+        return resultados;
     }
 
     /// <summary>
@@ -35,10 +36,12 @@ public sealed class ProfesorService : IProfesorService
         int idProfesor,
         CancellationToken cancellationToken)
     {
-        return await _context.Database
+        var resultados = await _context.Database
             .SqlQuery<ProfesorRespuestaDto>(
                 $"EXEC VidaU.sp_Profesor_ConsultarPorId @idProfesor = {idProfesor}")
-            .SingleAsync(cancellationToken);
+            .ToListAsync(cancellationToken);
+
+        return resultados.Single();
     }
 
     /// <summary>
@@ -48,11 +51,12 @@ public sealed class ProfesorService : IProfesorService
         ProfesorCrearDto profesor,
         CancellationToken cancellationToken)
     {
-        var resultado = await _context.Database
+        var resultados = await _context.Database
             .SqlQuery<ProfesorCreacionRespuestaDto>(
                 $"EXEC VidaU.sp_Profesor_Agregar @Nombre = {profesor.Nombre}, @Apellido = {profesor.Apellido}, @Correo = {profesor.Correo}")
-            .SingleAsync(cancellationToken);
+            .ToListAsync(cancellationToken);
 
+        var resultado = resultados.Single();
         return resultado.IdProfesor;
     }
 

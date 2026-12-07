@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using Vidauniversitaria.Api.Data.Scaffold;
 using Vidauniversitaria.Api.DTOs.Carreras;
 
@@ -22,10 +22,11 @@ public sealed class CarreraService : ICarreraService
     public async Task<List<CarreraRespuestaDto>> ConsultarAsync(
         CancellationToken cancellationToken)
     {
-        return await _context.Database
+        var resultados = await _context.Database
             .SqlQuery<CarreraRespuestaDto>(
                 $"EXEC VidaU.sp_Carrera_Consultar")
             .ToListAsync(cancellationToken);
+        return resultados;
     }
 
     /// <summary>
@@ -35,10 +36,12 @@ public sealed class CarreraService : ICarreraService
         int idCarrera,
         CancellationToken cancellationToken)
     {
-        return await _context.Database
+        var resultados = await _context.Database
             .SqlQuery<CarreraRespuestaDto>(
                 $"EXEC VidaU.sp_Carrera_ConsultarPorId @idCarrera = {idCarrera}")
-            .SingleAsync(cancellationToken);
+            .ToListAsync(cancellationToken);
+
+        return resultados.Single();
     }
 
     /// <summary>
@@ -48,11 +51,12 @@ public sealed class CarreraService : ICarreraService
         CarreraCrearDto carrera,
         CancellationToken cancellationToken)
     {
-        var resultado = await _context.Database
+        var resultados = await _context.Database
             .SqlQuery<CarreraCreacionRespuestaDto>(
                 $"EXEC VidaU.sp_Carrera_Agregar @Nombre = {carrera.Nombre}, @Descripcion = {carrera.Descripcion}")
-            .SingleAsync(cancellationToken);
+            .ToListAsync(cancellationToken);
 
+        var resultado = resultados.Single();
         return resultado.IdCarrera;
     }
 

@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using Vidauniversitaria.Api.Data.Scaffold;
 using Vidauniversitaria.Api.DTOs.Evaluaciones;
 
@@ -23,10 +23,11 @@ public sealed class EvaluacionService : IEvaluacionService
         int? idResennia,
         CancellationToken cancellationToken)
     {
-        return await _context.Database
+        var resultados = await _context.Database
             .SqlQuery<EvaluacionRespuestaDto>(
                 $"EXEC VidaU.sp_Evaluacion_Consultar @idResennia = {idResennia}")
             .ToListAsync(cancellationToken);
+        return resultados;
     }
 
     /// <summary>
@@ -36,10 +37,12 @@ public sealed class EvaluacionService : IEvaluacionService
         int idEvaluacion,
         CancellationToken cancellationToken)
     {
-        return await _context.Database
+        var resultados = await _context.Database
             .SqlQuery<EvaluacionRespuestaDto>(
                 $"EXEC VidaU.sp_Evaluacion_ConsultarPorId @idEvaluacion = {idEvaluacion}")
-            .SingleAsync(cancellationToken);
+            .ToListAsync(cancellationToken);
+
+        return resultados.Single();
     }
 
     /// <summary>
@@ -49,11 +52,12 @@ public sealed class EvaluacionService : IEvaluacionService
         EvaluacionCrearDto evaluacion,
         CancellationToken cancellationToken)
     {
-        var resultado = await _context.Database
+        var resultados = await _context.Database
             .SqlQuery<EvaluacionCreacionRespuestaDto>(
                 $"EXEC VidaU.sp_Evaluacion_Agregar @idResennia = {evaluacion.IdResennia}, @Calificacion = {evaluacion.Calificacion}, @Comentario = {evaluacion.Comentario}")
-            .SingleAsync(cancellationToken);
+            .ToListAsync(cancellationToken);
 
+        var resultado = resultados.Single();
         return resultado.IdEvaluacion;
     }
 

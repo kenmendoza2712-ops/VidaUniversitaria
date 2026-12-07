@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using Vidauniversitaria.Api.Data.Scaffold;
 using Vidauniversitaria.Api.DTOs.Planes;
 
@@ -22,10 +22,11 @@ public sealed class PlanService : IPlanService
     public async Task<List<PlanRespuestaDto>> ConsultarAsync(
         CancellationToken cancellationToken)
     {
-        return await _context.Database
+        var resultados = await _context.Database
             .SqlQuery<PlanRespuestaDto>(
                 $"EXEC VidaU.sp_Plan_Consultar")
             .ToListAsync(cancellationToken);
+        return resultados;
     }
 
     /// <summary>
@@ -35,10 +36,12 @@ public sealed class PlanService : IPlanService
         int idPlan,
         CancellationToken cancellationToken)
     {
-        return await _context.Database
+        var resultados = await _context.Database
             .SqlQuery<PlanRespuestaDto>(
                 $"EXEC VidaU.sp_Plan_ConsultarPorId @idPlan = {idPlan}")
-            .SingleAsync(cancellationToken);
+            .ToListAsync(cancellationToken);
+
+        return resultados.Single();
     }
 
     /// <summary>
@@ -48,11 +51,12 @@ public sealed class PlanService : IPlanService
         PlanCrearDto plan,
         CancellationToken cancellationToken)
     {
-        var resultado = await _context.Database
+        var resultados = await _context.Database
             .SqlQuery<PlanCreacionRespuestaDto>(
                 $"EXEC VidaU.sp_Plan_Agregar @Nombre = {plan.Nombre}, @Descripcion = {plan.Descripcion}, @Monto = {plan.Monto}")
-            .SingleAsync(cancellationToken);
+            .ToListAsync(cancellationToken);
 
+        var resultado = resultados.Single();
         return resultado.IdPlan;
     }
 

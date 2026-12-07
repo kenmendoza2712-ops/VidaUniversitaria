@@ -18,6 +18,9 @@ using Vidauniversitaria.Api.Services.UniversidadProfesores;
 using Vidauniversitaria.Api.Services.SedeCarreras;
 using Vidauniversitaria.Api.Services.CarreraCursos;
 using Vidauniversitaria.Api.Services.CarreraEstudiantes;
+using Vidauniversitaria.Api.Services.Bitacoras;
+using Vidauniversitaria.Api.Services.Roles;
+using Vidauniversitaria.Api.Services.Usuarios;
 
 
 
@@ -59,6 +62,9 @@ builder.Services.AddScoped<IUniversidadProfesorService, UniversidadProfesorServi
 builder.Services.AddScoped<ISedeCarreraService, SedeCarreraService>();
 builder.Services.AddScoped<ICarreraCursoService, CarreraCursoService>();
 builder.Services.AddScoped<ICarreraEstudianteService, CarreraEstudianteService>();
+builder.Services.AddScoped<IBitacoraService, BitacoraService>();
+builder.Services.AddScoped<IRolService, RolService>();
+builder.Services.AddScoped<IUsuarioService, UsuarioService>();
 
 
 var app = builder.Build();

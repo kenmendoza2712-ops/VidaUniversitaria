@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using Vidauniversitaria.Api.Data.Scaffold;
 using Vidauniversitaria.Api.DTOs.Matriculas;
 
@@ -22,10 +22,11 @@ public sealed class MatriculaService : IMatriculaService
     public async Task<List<MatriculaRespuestaDto>> ConsultarAsync(
         CancellationToken cancellationToken)
     {
-        return await _context.Database
+        var resultados = await _context.Database
             .SqlQuery<MatriculaRespuestaDto>(
                 $"EXEC VidaU.sp_Matricula_Consultar")
             .ToListAsync(cancellationToken);
+        return resultados;
     }
 
     /// <summary>
@@ -35,10 +36,12 @@ public sealed class MatriculaService : IMatriculaService
         int idMatricula,
         CancellationToken cancellationToken)
     {
-        return await _context.Database
+        var resultados = await _context.Database
             .SqlQuery<MatriculaRespuestaDto>(
                 $"EXEC VidaU.sp_Matricula_ConsultarPorId @idMatricula = {idMatricula}")
-            .SingleAsync(cancellationToken);
+            .ToListAsync(cancellationToken);
+
+        return resultados.Single();
     }
 
     /// <summary>
@@ -48,11 +51,12 @@ public sealed class MatriculaService : IMatriculaService
         MatriculaCrearDto matricula,
         CancellationToken cancellationToken)
     {
-        var resultado = await _context.Database
+        var resultados = await _context.Database
             .SqlQuery<MatriculaCreacionRespuestaDto>(
                 $"EXEC VidaU.sp_Matricula_Agregar @idEstudiante = {matricula.IdEstudiante}, @FechaMatricula = {matricula.FechaMatricula}, @Estado = {matricula.Estado}")
-            .SingleAsync(cancellationToken);
+            .ToListAsync(cancellationToken);
 
+        var resultado = resultados.Single();
         return resultado.IdMatricula;
     }
 

@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using Vidauniversitaria.Api.Data.Scaffold;
 using Vidauniversitaria.Api.DTOs.Resennias;
 
@@ -22,10 +22,11 @@ public sealed class ResenniaService : IResenniaService
     public async Task<List<ResenniaRespuestaDto>> ConsultarAsync(
         CancellationToken cancellationToken)
     {
-        return await _context.Database
+        var resultados = await _context.Database
             .SqlQuery<ResenniaRespuestaDto>(
                 $"EXEC VidaU.sp_Resennia_Consultar")
             .ToListAsync(cancellationToken);
+        return resultados;
     }
 
     /// <summary>
@@ -35,10 +36,12 @@ public sealed class ResenniaService : IResenniaService
         int idResennia,
         CancellationToken cancellationToken)
     {
-        return await _context.Database
+        var resultados = await _context.Database
             .SqlQuery<ResenniaRespuestaDto>(
                 $"EXEC VidaU.sp_Resennia_ConsultarPorId @idResennia = {idResennia}")
-            .SingleAsync(cancellationToken);
+            .ToListAsync(cancellationToken);
+
+        return resultados.Single();
     }
 
     /// <summary>
@@ -48,11 +51,12 @@ public sealed class ResenniaService : IResenniaService
         ResenniaCrearDto resennia,
         CancellationToken cancellationToken)
     {
-        var resultado = await _context.Database
+        var resultados = await _context.Database
             .SqlQuery<ResenniaCreacionRespuestaDto>(
                 $"EXEC VidaU.sp_Resennia_Agregar @idLeccion = {resennia.IdLeccion}, @idEstudiante = {resennia.IdEstudiante}, @Estado = {resennia.Estado}, @EsAnonima = {resennia.EsAnonima}, @FechaResennia = {resennia.FechaResennia}")
-            .SingleAsync(cancellationToken);
+            .ToListAsync(cancellationToken);
 
+        var resultado = resultados.Single();
         return resultado.IdResennia;
     }
 

@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using Vidauniversitaria.Api.Data.Scaffold;
 using Vidauniversitaria.Api.DTOs.Estudiantes;
 
@@ -22,10 +22,11 @@ public sealed class EstudianteService : IEstudianteService
     public async Task<List<EstudianteRespuestaDto>> ConsultarAsync(
         CancellationToken cancellationToken)
     {
-        return await _context.Database
+        var resultados = await _context.Database
             .SqlQuery<EstudianteRespuestaDto>(
                 $"EXEC VidaU.sp_Estudiante_Consultar")
             .ToListAsync(cancellationToken);
+        return resultados;
     }
 
     /// <summary>
@@ -35,10 +36,12 @@ public sealed class EstudianteService : IEstudianteService
         int idEstudiante,
         CancellationToken cancellationToken)
     {
-        return await _context.Database
+        var resultados = await _context.Database
             .SqlQuery<EstudianteRespuestaDto>(
                 $"EXEC VidaU.sp_Estudiante_ConsultarPorId @idEstudiante = {idEstudiante}")
-            .SingleAsync(cancellationToken);
+            .ToListAsync(cancellationToken);
+
+        return resultados.Single();
     }
 
     /// <summary>
@@ -48,11 +51,12 @@ public sealed class EstudianteService : IEstudianteService
         EstudianteCrearDto estudiante,
         CancellationToken cancellationToken)
     {
-        var resultado = await _context.Database
+        var resultados = await _context.Database
             .SqlQuery<EstudianteCreacionRespuestaDto>(
                 $"EXEC VidaU.sp_Estudiante_Agregar @idUsuario = {estudiante.IdUsuario}, @Carnet = {estudiante.Carnet}, @Carrera = {estudiante.Carrera}, @AnnoIngreso = {estudiante.AnnoIngreso}")
-            .SingleAsync(cancellationToken);
+            .ToListAsync(cancellationToken);
 
+        var resultado = resultados.Single();
         return resultado.IdEstudiante;
     }
 

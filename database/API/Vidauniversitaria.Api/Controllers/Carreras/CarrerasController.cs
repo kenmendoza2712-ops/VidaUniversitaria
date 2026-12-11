@@ -32,6 +32,7 @@ public sealed class CarrerasController : ControllerBase
     /// <summary>
     /// Obtiene una carrera por su identificador.
     /// </summary>
+    [ProducesResponseType(404)]
     [HttpGet("{idCarrera:int}")]
     public async Task<ActionResult<CarreraRespuestaDto>> ConsultarPorId(
         int idCarrera,
@@ -65,6 +66,7 @@ public sealed class CarrerasController : ControllerBase
     /// <summary>
     /// Actualiza una carrera existente.
     /// </summary>
+    [ProducesResponseType(404)]
     [HttpPut("{idCarrera:int}")]
     public async Task<IActionResult> Actualizar(
         int idCarrera,
@@ -82,6 +84,7 @@ public sealed class CarrerasController : ControllerBase
     /// <summary>
     /// Elimina una carrera por su identificador.
     /// </summary>
+    [ProducesResponseType(404)]
     [HttpDelete("{idCarrera:int}")]
     public async Task<IActionResult> Eliminar(
         int idCarrera,

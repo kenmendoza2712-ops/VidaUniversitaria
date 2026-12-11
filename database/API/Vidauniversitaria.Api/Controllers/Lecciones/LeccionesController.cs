@@ -32,6 +32,7 @@ public sealed class LeccionesController : ControllerBase
     /// <summary>
     /// Obtiene una lección por su identificador.
     /// </summary>
+    [ProducesResponseType(404)]
     [HttpGet("{idLeccion:int}")]
     public async Task<ActionResult<LeccionRespuestaDto>> ConsultarPorId(
         int idLeccion,
@@ -65,6 +66,7 @@ public sealed class LeccionesController : ControllerBase
     /// <summary>
     /// Actualiza una lección existente.
     /// </summary>
+    [ProducesResponseType(404)]
     [HttpPut("{idLeccion:int}")]
     public async Task<IActionResult> Actualizar(
         int idLeccion,
@@ -82,6 +84,7 @@ public sealed class LeccionesController : ControllerBase
     /// <summary>
     /// Elimina una lección (puede fallar si tiene reseñas relacionadas).
     /// </summary>
+    [ProducesResponseType(404)]
     [HttpDelete("{idLeccion:int}")]
     public async Task<IActionResult> Eliminar(
         int idLeccion,

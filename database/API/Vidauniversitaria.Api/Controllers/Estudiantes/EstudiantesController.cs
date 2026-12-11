@@ -32,6 +32,7 @@ public sealed class EstudiantesController : ControllerBase
     /// <summary>
     /// Obtiene un estudiante por su identificador.
     /// </summary>
+    [ProducesResponseType(404)]
     [HttpGet("{idEstudiante:int}")]
     public async Task<ActionResult<EstudianteRespuestaDto>> ConsultarPorId(
         int idEstudiante,
@@ -65,6 +66,7 @@ public sealed class EstudiantesController : ControllerBase
     /// <summary>
     /// Actualiza un estudiante existente.
     /// </summary>
+    [ProducesResponseType(404)]
     [HttpPut("{idEstudiante:int}")]
     public async Task<IActionResult> Actualizar(
         int idEstudiante,
@@ -82,6 +84,7 @@ public sealed class EstudiantesController : ControllerBase
     /// <summary>
     /// Elimina un estudiante (puede fallar si tiene matrículas o reseñas relacionadas).
     /// </summary>
+    [ProducesResponseType(404)]
     [HttpDelete("{idEstudiante:int}")]
     public async Task<IActionResult> Eliminar(
         int idEstudiante,

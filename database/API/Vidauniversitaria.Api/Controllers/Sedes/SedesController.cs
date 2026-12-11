@@ -32,6 +32,7 @@ public sealed class SedesController : ControllerBase
     /// <summary>
     /// Obtiene una sede por su identificador.
     /// </summary>
+    [ProducesResponseType(404)]
     [HttpGet("{idSede:int}")]
     public async Task<ActionResult<SedeRespuestaDto>> ConsultarPorId(
         int idSede,
@@ -65,6 +66,7 @@ public sealed class SedesController : ControllerBase
     /// <summary>
     /// Actualiza una sede existente.
     /// </summary>
+    [ProducesResponseType(404)]
     [HttpPut("{idSede:int}")]
     public async Task<IActionResult> Actualizar(
         int idSede,
@@ -82,6 +84,7 @@ public sealed class SedesController : ControllerBase
     /// <summary>
     /// Elimina una sede por su identificador.
     /// </summary>
+    [ProducesResponseType(404)]
     [HttpDelete("{idSede:int}")]
     public async Task<IActionResult> Eliminar(
         int idSede,

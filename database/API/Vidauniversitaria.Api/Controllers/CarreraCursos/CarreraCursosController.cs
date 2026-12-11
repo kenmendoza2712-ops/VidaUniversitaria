@@ -39,6 +39,7 @@ public sealed class CarreraCursosController : ControllerBase
     /// <summary>
     /// Obtiene una relación por sus dos identificadores.
     /// </summary>
+    [ProducesResponseType(404)]
     [HttpGet("{idCarrera:int}/{idCurso:int}")]
     public async Task<ActionResult<CarreraCursoRespuestaDto>> ConsultarPorId(
         int idCarrera,
@@ -76,6 +77,7 @@ public sealed class CarreraCursosController : ControllerBase
     /// <summary>
     /// Cambia una relación existente por los nuevos valores del cuerpo.
     /// </summary>
+    [ProducesResponseType(404)]
     [HttpPut("{idCarrera:int}/{idCurso:int}")]
     public async Task<IActionResult> Actualizar(
         int idCarrera,
@@ -95,6 +97,7 @@ public sealed class CarreraCursosController : ControllerBase
     /// <summary>
     /// Elimina una relación por sus dos identificadores.
     /// </summary>
+    [ProducesResponseType(404)]
     [HttpDelete("{idCarrera:int}/{idCurso:int}")]
     public async Task<IActionResult> Eliminar(
         int idCarrera,

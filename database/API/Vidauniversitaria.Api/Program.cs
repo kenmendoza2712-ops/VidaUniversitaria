@@ -29,6 +29,10 @@ var builder = WebApplication.CreateBuilder(args);
 // Habilita los controladores HTTP.
 builder.Services.AddControllers();
 
+// Convierte el error SQL de registro inexistente (50002) en una respuesta HTTP 404.
+builder.Services.AddExceptionHandler<SqlExceptionHandler>();
+builder.Services.AddProblemDetails();
+
 // Genera el documento OpenAPI; más adelante añadiremos la interfaz visual Swagger.
 builder.Services.AddOpenApi();
 
@@ -68,6 +72,9 @@ builder.Services.AddScoped<IUsuarioService, UsuarioService>();
 
 
 var app = builder.Build();
+
+// Centraliza el manejo de errores esperados de los procedimientos almacenados.
+app.UseExceptionHandler();
 
 // En desarrollo se publica el documento OpenAPI.
 if (app.Environment.IsDevelopment())

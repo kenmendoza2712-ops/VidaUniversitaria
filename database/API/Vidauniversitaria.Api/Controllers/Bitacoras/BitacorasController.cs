@@ -31,6 +31,7 @@ public sealed class BitacorasController : ControllerBase
     /// <summary>
     /// Obtiene una entrada por su identificador.
     /// </summary>
+    [ProducesResponseType(404)]
     [HttpGet("{idBitacora:int}")]
     public async Task<ActionResult<BitacoraRespuestaDto>> ConsultarPorId(
         int idBitacora,
@@ -54,6 +55,7 @@ public sealed class BitacorasController : ControllerBase
     /// <summary>
     /// Actualiza una entrada existente.
     /// </summary>
+    [ProducesResponseType(404)]
     [HttpPut("{idBitacora:int}")]
     public async Task<IActionResult> Actualizar(
         int idBitacora,
@@ -67,6 +69,7 @@ public sealed class BitacorasController : ControllerBase
     /// <summary>
     /// Elimina una entrada de bitácora.
     /// </summary>
+    [ProducesResponseType(404)]
     [HttpDelete("{idBitacora:int}")]
     public async Task<IActionResult> Eliminar(
         int idBitacora,

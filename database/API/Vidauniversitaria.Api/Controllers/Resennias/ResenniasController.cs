@@ -32,6 +32,7 @@ public sealed class ResenniasController : ControllerBase
     /// <summary>
     /// Obtiene una reseña por su identificador.
     /// </summary>
+    [ProducesResponseType(404)]
     [HttpGet("{idResennia:int}")]
     public async Task<ActionResult<ResenniaRespuestaDto>> ConsultarPorId(
         int idResennia,
@@ -65,6 +66,7 @@ public sealed class ResenniasController : ControllerBase
     /// <summary>
     /// Actualiza una reseña existente.
     /// </summary>
+    [ProducesResponseType(404)]
     [HttpPut("{idResennia:int}")]
     public async Task<IActionResult> Actualizar(
         int idResennia,
@@ -82,6 +84,7 @@ public sealed class ResenniasController : ControllerBase
     /// <summary>
     /// Elimina una reseña (puede fallar si tiene evaluaciones relacionadas).
     /// </summary>
+    [ProducesResponseType(404)]
     [HttpDelete("{idResennia:int}")]
     public async Task<IActionResult> Eliminar(
         int idResennia,

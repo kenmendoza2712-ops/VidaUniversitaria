@@ -31,6 +31,7 @@ public sealed class RolesController : ControllerBase
     /// <summary>
     /// Obtiene un rol por su identificador.
     /// </summary>
+    [ProducesResponseType(404)]
     [HttpGet("{idRol:int}")]
     public async Task<ActionResult<RolRespuestaDto>> ConsultarPorId(
         int idRol,
@@ -54,6 +55,7 @@ public sealed class RolesController : ControllerBase
     /// <summary>
     /// Actualiza un rol existente.
     /// </summary>
+    [ProducesResponseType(404)]
     [HttpPut("{idRol:int}")]
     public async Task<IActionResult> Actualizar(
         int idRol,
@@ -67,6 +69,7 @@ public sealed class RolesController : ControllerBase
     /// <summary>
     /// Elimina un rol.
     /// </summary>
+    [ProducesResponseType(404)]
     [HttpDelete("{idRol:int}")]
     public async Task<IActionResult> Eliminar(
         int idRol,

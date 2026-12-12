@@ -39,6 +39,7 @@ public sealed class UniversidadProfesoresController : ControllerBase
     /// <summary>
     /// Obtiene una relación por los identificadores de universidad y profesor.
     /// </summary>
+    [ProducesResponseType(404)]
     [HttpGet("{idUniversidad:int}/{idProfesor:int}")]
     public async Task<ActionResult<UniversidadProfesorRespuestaDto>> ConsultarPorId(
         int idUniversidad,
@@ -80,6 +81,7 @@ public sealed class UniversidadProfesoresController : ControllerBase
     /// <summary>
     /// Actualiza una relación existente usando su pareja actual de identificadores.
     /// </summary>
+    [ProducesResponseType(404)]
     [HttpPut("{idUniversidad:int}/{idProfesor:int}")]
     public async Task<IActionResult> Actualizar(
         int idUniversidad,
@@ -99,6 +101,7 @@ public sealed class UniversidadProfesoresController : ControllerBase
     /// <summary>
     /// Elimina una relación por los identificadores de universidad y profesor.
     /// </summary>
+    [ProducesResponseType(404)]
     [HttpDelete("{idUniversidad:int}/{idProfesor:int}")]
     public async Task<IActionResult> Eliminar(
         int idUniversidad,

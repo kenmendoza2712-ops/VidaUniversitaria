@@ -32,6 +32,7 @@ public sealed class CursosController : ControllerBase
     /// <summary>
     /// Obtiene un curso por su identificador.
     /// </summary>
+    [ProducesResponseType(404)]
     [HttpGet("{idCurso:int}")]
     public async Task<ActionResult<CursoRespuestaDto>> ConsultarPorId(
         int idCurso,
@@ -65,6 +66,7 @@ public sealed class CursosController : ControllerBase
     /// <summary>
     /// Actualiza un curso existente.
     /// </summary>
+    [ProducesResponseType(404)]
     [HttpPut("{idCurso:int}")]
     public async Task<IActionResult> Actualizar(
         int idCurso,
@@ -82,6 +84,7 @@ public sealed class CursosController : ControllerBase
     /// <summary>
     /// Elimina un curso por su identificador.
     /// </summary>
+    [ProducesResponseType(404)]
     [HttpDelete("{idCurso:int}")]
     public async Task<IActionResult> Eliminar(
         int idCurso,

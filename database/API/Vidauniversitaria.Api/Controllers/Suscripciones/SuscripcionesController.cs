@@ -34,6 +34,7 @@ public sealed class SuscripcionesController : ControllerBase
     /// <summary>
     /// Obtiene una suscripción por su identificador.
     /// </summary>
+    [ProducesResponseType(404)]
     [HttpGet("{idSuscripcion:int}")]
     public async Task<ActionResult<SuscripcionRespuestaDto>> ConsultarPorId(
         int idSuscripcion,
@@ -67,6 +68,7 @@ public sealed class SuscripcionesController : ControllerBase
     /// <summary>
     /// Actualiza una suscripción existente.
     /// </summary>
+    [ProducesResponseType(404)]
     [HttpPut("{idSuscripcion:int}")]
     public async Task<IActionResult> Actualizar(
         int idSuscripcion,
@@ -84,6 +86,7 @@ public sealed class SuscripcionesController : ControllerBase
     /// <summary>
     /// Elimina una suscripción por su identificador.
     /// </summary>
+    [ProducesResponseType(404)]
     [HttpDelete("{idSuscripcion:int}")]
     public async Task<IActionResult> Eliminar(
         int idSuscripcion,

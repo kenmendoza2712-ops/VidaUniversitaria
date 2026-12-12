@@ -32,7 +32,13 @@ var builder = WebApplication.CreateBuilder(args);
 // Paso 4b: controladores con convención de roles y OpenAPI con botón Bearer.
 builder.Services.AddControllers(o => o.Conventions.Add(new AutorizacionPorRolConvention()));
 
+
 builder.Services.AddOpenApi(o => o.AddDocumentTransformer<BearerOpenApiTransformer>());
+
+// Convierte el error SQL de registro inexistente (50002) en una respuesta HTTP 404.
+builder.Services.AddExceptionHandler<SqlExceptionHandler>();
+builder.Services.AddProblemDetails();
+
 
 // Obtiene la conexión VidaU desde la configuración o los Secretos de usuario.
 var connectionString = builder.Configuration.GetConnectionString("VidaU");
@@ -103,6 +109,12 @@ builder.Services.AddScoped<ITokenService, TokenService>();
 var app = builder.Build();
 
 // Paso 4d: middleware en orden.
+
+// Centraliza el manejo de errores esperados de los procedimientos almacenados.
+app.UseExceptionHandler();
+
+// En desarrollo se publica el documento OpenAPI.
+
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi().AllowAnonymous();

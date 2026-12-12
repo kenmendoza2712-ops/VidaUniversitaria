@@ -36,6 +36,7 @@ public sealed class EvaluacionesController : ControllerBase
     /// <summary>
     /// Obtiene una evaluación por su identificador.
     /// </summary>
+    [ProducesResponseType(404)]
     [HttpGet("{idEvaluacion:int}")]
     public async Task<ActionResult<EvaluacionRespuestaDto>> ConsultarPorId(
         int idEvaluacion,
@@ -69,6 +70,7 @@ public sealed class EvaluacionesController : ControllerBase
     /// <summary>
     /// Actualiza una evaluación existente.
     /// </summary>
+    [ProducesResponseType(404)]
     [HttpPut("{idEvaluacion:int}")]
     public async Task<IActionResult> Actualizar(
         int idEvaluacion,
@@ -86,6 +88,7 @@ public sealed class EvaluacionesController : ControllerBase
     /// <summary>
     /// Elimina una evaluación por su identificador.
     /// </summary>
+    [ProducesResponseType(404)]
     [HttpDelete("{idEvaluacion:int}")]
     public async Task<IActionResult> Eliminar(
         int idEvaluacion,

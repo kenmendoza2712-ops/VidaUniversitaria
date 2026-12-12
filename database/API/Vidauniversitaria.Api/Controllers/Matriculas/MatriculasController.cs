@@ -32,6 +32,7 @@ public sealed class MatriculasController : ControllerBase
     /// <summary>
     /// Obtiene una matrícula por su identificador.
     /// </summary>
+    [ProducesResponseType(404)]
     [HttpGet("{idMatricula:int}")]
     public async Task<ActionResult<MatriculaRespuestaDto>> ConsultarPorId(
         int idMatricula,
@@ -65,6 +66,7 @@ public sealed class MatriculasController : ControllerBase
     /// <summary>
     /// Actualiza una matrícula existente.
     /// </summary>
+    [ProducesResponseType(404)]
     [HttpPut("{idMatricula:int}")]
     public async Task<IActionResult> Actualizar(
         int idMatricula,
@@ -82,6 +84,7 @@ public sealed class MatriculasController : ControllerBase
     /// <summary>
     /// Elimina una matrícula por su identificador.
     /// </summary>
+    [ProducesResponseType(404)]
     [HttpDelete("{idMatricula:int}")]
     public async Task<IActionResult> Eliminar(
         int idMatricula,

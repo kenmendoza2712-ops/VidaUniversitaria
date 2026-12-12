@@ -32,6 +32,7 @@ public sealed class UsuariosController : ControllerBase
     /// <summary>
     /// Obtiene los datos públicos de un usuario por su identificador.
     /// </summary>
+    [ProducesResponseType(404)]
     [HttpGet("{idUsuario:int}")]
     public async Task<ActionResult<UsuarioRespuestaDto>> ConsultarPorId(
         int idUsuario,
@@ -55,6 +56,7 @@ public sealed class UsuariosController : ControllerBase
     /// <summary>
     /// Actualiza un usuario. Enviar Contrasena como null conserva la contraseña actual.
     /// </summary>
+    [ProducesResponseType(404)]
     [HttpPut("{idUsuario:int}")]
     public async Task<IActionResult> Actualizar(
         int idUsuario,
@@ -68,6 +70,7 @@ public sealed class UsuariosController : ControllerBase
     /// <summary>
     /// Elimina un usuario.
     /// </summary>
+    [ProducesResponseType(404)]
     [HttpDelete("{idUsuario:int}")]
     public async Task<IActionResult> Eliminar(
         int idUsuario,

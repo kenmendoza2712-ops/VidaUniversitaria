@@ -34,6 +34,7 @@ public sealed class UniversidadesController : ControllerBase
     /// <summary>
     /// Obtiene una universidad por su identificador.
     /// </summary>
+    [ProducesResponseType(404)]
     [HttpGet("{idUniversidad:int}")]
     public async Task<ActionResult<UniversidadRespuestaDto>> ConsultarPorId(
         int idUniversidad,
@@ -67,6 +68,7 @@ public sealed class UniversidadesController : ControllerBase
     /// <summary>
     /// Actualiza una universidad existente.
     /// </summary>
+    [ProducesResponseType(404)]
     [HttpPut("{idUniversidad:int}")]
     public async Task<IActionResult> Actualizar(
         int idUniversidad,
@@ -84,6 +86,7 @@ public sealed class UniversidadesController : ControllerBase
     /// <summary>
     /// Elimina una universidad por su identificador.
     /// </summary>
+    [ProducesResponseType(404)]
     [HttpDelete("{idUniversidad:int}")]
     public async Task<IActionResult> Eliminar(
         int idUniversidad,

@@ -32,6 +32,7 @@ public sealed class PlanesController : ControllerBase
     /// <summary>
     /// Obtiene un plan por su identificador.
     /// </summary>
+    [ProducesResponseType(404)]
     [HttpGet("{idPlan:int}")]
     public async Task<ActionResult<PlanRespuestaDto>> ConsultarPorId(
         int idPlan,
@@ -63,6 +64,7 @@ public sealed class PlanesController : ControllerBase
     /// <summary>
     /// Actualiza un plan existente.
     /// </summary>
+    [ProducesResponseType(404)]
     [HttpPut("{idPlan:int}")]
     public async Task<IActionResult> Actualizar(
         int idPlan,
@@ -80,6 +82,7 @@ public sealed class PlanesController : ControllerBase
     /// <summary>
     /// Elimina un plan por su identificador.
     /// </summary>
+    [ProducesResponseType(404)]
     [HttpDelete("{idPlan:int}")]
     public async Task<IActionResult> Eliminar(
         int idPlan,

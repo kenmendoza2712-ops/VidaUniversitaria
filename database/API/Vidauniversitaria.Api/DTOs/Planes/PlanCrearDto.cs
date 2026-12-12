@@ -14,6 +14,8 @@ public sealed class PlanCrearDto
     [StringLength(300)]
     public string? Descripcion { get; set; }
 
-    [Range(typeof(decimal), "0", "99999999.99")]
+    [Range(typeof(decimal), "0", "99999999.99",
+        ParseLimitsInInvariantCulture = true,
+        ConvertValueInInvariantCulture = true)]
     public decimal Monto { get; set; }
 }

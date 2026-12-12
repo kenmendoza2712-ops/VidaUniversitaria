@@ -46,4 +46,4 @@ Nota: el README dice que app_readonly tiene SELECT sobre el esquema, pero
 - `Verificacion_Permisos.sql`: `app_user` no puede insertar, actualizar ni borrar en tablas, y se revisan los permisos de `app_admin`.
 - `Plan_Hash_Contrasenas.md`: propuesta del cambio de hash; falta decisión del equipo.
 - Pendiente de otros: identidad desde JWT (R4) y validación de longitud máxima de contraseña en los DTO.
-- Estado: pendiente de ejecutar en SSMS.
+- Estado: probado en SSMS el 12 de diciembre de 2026. El nombre vacío se rechaza con el error 50037, app_user recibe 229 al modificar tablas y app_admin no puede leer contraseñas.

@@ -47,3 +47,5 @@ Nota: el README dice que app_readonly tiene SELECT sobre el esquema, pero
 - `Plan_Hash_Contrasenas.md`: propuesta del cambio de hash; falta decisión del equipo.
 - Pendiente de otros: identidad desde JWT (R4) y validación de longitud máxima de contraseña en los DTO.
 - Estado: probado en SSMS el 12 de diciembre de 2026. El nombre vacío se rechaza con el error 50037, app_user recibe 229 al modificar tablas y app_admin no puede leer contraseñas.
+
+Nota: "La API se conecta con autenticación de Windows, no como `app_user`"

@@ -1,7 +1,12 @@
+using System.Text;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
 using NSwag.AspNetCore;
 using Vidauniversitaria.Api.Data;
 using Vidauniversitaria.Api.Data.Scaffold;
+using Vidauniversitaria.Api.Security;
 using Vidauniversitaria.Api.Services.Carreras;
 using Vidauniversitaria.Api.Services.Cursos;
 using Vidauniversitaria.Api.Services.Planes;
@@ -22,19 +27,18 @@ using Vidauniversitaria.Api.Services.Bitacoras;
 using Vidauniversitaria.Api.Services.Roles;
 using Vidauniversitaria.Api.Services.Usuarios;
 
-
-
 var builder = WebApplication.CreateBuilder(args);
 
-// Habilita los controladores HTTP.
-builder.Services.AddControllers();
+// Paso 4b: controladores con convención de roles y OpenAPI con botón Bearer.
+builder.Services.AddControllers(o => o.Conventions.Add(new AutorizacionPorRolConvention()));
+
+
+builder.Services.AddOpenApi(o => o.AddDocumentTransformer<BearerOpenApiTransformer>());
 
 // Convierte el error SQL de registro inexistente (50002) en una respuesta HTTP 404.
 builder.Services.AddExceptionHandler<SqlExceptionHandler>();
 builder.Services.AddProblemDetails();
 
-// Genera el documento OpenAPI; más adelante añadiremos la interfaz visual Swagger.
-builder.Services.AddOpenApi();
 
 // Obtiene la conexión VidaU desde la configuración o los Secretos de usuario.
 var connectionString = builder.Configuration.GetConnectionString("VidaU");
@@ -70,26 +74,56 @@ builder.Services.AddScoped<IBitacoraService, BitacoraService>();
 builder.Services.AddScoped<IRolService, RolService>();
 builder.Services.AddScoped<IUsuarioService, UsuarioService>();
 
+// Paso 4c: JWT y políticas de autorización antes de builder.Build().
+builder.Services.Configure<JwtOptions>(builder.Configuration.GetSection(JwtOptions.Seccion));
+var jwt = builder.Configuration.GetSection(JwtOptions.Seccion).Get<JwtOptions>() ?? new JwtOptions();
+if (string.IsNullOrWhiteSpace(jwt.Key) || jwt.Key.Length < 32)
+    throw new InvalidOperationException("Jwt:Key no está configurada o tiene menos de 32 caracteres (user-secrets).");
+
+builder.Services
+    .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer(o =>
+    {
+        o.MapInboundClaims = false; // conserva los nombres cortos: sub, role, email...
+        o.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidateIssuer = true,
+            ValidIssuer = jwt.Issuer,
+            ValidateAudience = true,
+            ValidAudience = jwt.Audience,
+            ValidateIssuerSigningKey = true,
+            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwt.Key)),
+            ValidateLifetime = true,        // rechaza tokens vencidos
+            ClockSkew = TimeSpan.Zero,      // sin margen de gracia
+            NameClaimType = "name",
+            RoleClaimType = "role"          // de aquí sale el rol para [Authorize(Roles=...)]
+        };
+    });
+
+builder.Services.AddAuthorizationBuilder()
+    // Todo endpoint exige token salvo que tenga [AllowAnonymous] (login y registro).
+    .SetFallbackPolicy(new AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build());
+
+builder.Services.AddScoped<ITokenService, TokenService>();
 
 var app = builder.Build();
+
+// Paso 4d: middleware en orden.
 
 // Centraliza el manejo de errores esperados de los procedimientos almacenados.
 app.UseExceptionHandler();
 
 // En desarrollo se publica el documento OpenAPI.
+
 if (app.Environment.IsDevelopment())
 {
-    app.MapOpenApi();
-
-    app.UseSwaggerUi(options =>
-    {
-        options.DocumentPath = "/openapi/v1.json";
-    });
+    app.MapOpenApi().AllowAnonymous();
+    app.UseSwaggerUi(o => o.DocumentPath = "/openapi/v1.json");
 }
 
 app.UseHttpsRedirection();
-
-// Los controladores que creemos se conectarán aquí.
+app.UseAuthentication();   // 1º: lee y valida el token
+app.UseAuthorization();    // 2º: aplica roles
 app.MapControllers();
 
 app.Run();

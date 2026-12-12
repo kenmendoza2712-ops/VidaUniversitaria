@@ -357,9 +357,12 @@ GO
             SI SE ENVIAN @Carnet, @idCarrera Y @AnnoIngreso SE CREA TAMBIEN EL PERFIL DE ESTUDIANTE
             (Estudiante) Y SU RELACION CON LA CARRERA (Carrera_Estudiante) EN LA MISMA TRANSACCION:
             O SE GUARDA TODO O NO SE GUARDA NADA. Estudiante.Carrera SE TOMA DE Carrera.Nombre.
+            EL ROL NO SE RECIBE COMO PARAMETRO: EL REGISTRO PUBLICO SIEMPRE ASIGNA EL ROL 'Estudiante'
+            (SE BUSCA POR NOMBRE EN VidaU.Rol). ASI NADIE PUEDE REGISTRARSE COMO Administrador.
+            PARA CREAR UN ADMINISTRADOR SE USA sp_Auth_CambiarRol (LO EJECUTA UN ADMINISTRADOR) O, EN LA
+            INSTALACION INICIAL, UNA CUENTA CON PERMISOS DE ADMINISTRACION DE LA BASE (VER DATOS SEMILLA).
    ============================================================ */
 CREATE OR ALTER PROCEDURE VidaU.sp_Auth_RegistrarUsuario
-    @idRol       INT,
     @Nombre      VARCHAR(100),
     @Apellidos   VARCHAR(100),
     @Correo      VARCHAR(150),
@@ -375,6 +378,8 @@ BEGIN
     DECLARE @idUsuarioNuevo    INT;
     DECLARE @idEstudianteNuevo INT = NULL;
     DECLARE @NombreCarrera     VARCHAR(150);
+    DECLARE @NombreRolPublico  VARCHAR(50) = 'Estudiante'; -- UNICO ROL QUE SE ASIGNA EN EL REGISTRO PUBLICO
+    DECLARE @idRol             INT;
 
     BEGIN TRY
         -- VALIDACIONES QUE NO NECESITAN LA BASE DE DATOS (ANTES DE ABRIR LA TRANSACCION)
@@ -393,8 +398,10 @@ BEGIN
 
         BEGIN TRANSACTION;
 
-        IF NOT EXISTS (SELECT 1 FROM VidaU.Rol WITH (HOLDLOCK) WHERE idRol = @idRol) -- VALIDA LA LLAVE FORANEA
-            THROW 50011, 'El rol indicado no existe.', 1;
+        SELECT @idRol = idRol FROM VidaU.Rol WITH (HOLDLOCK) WHERE Nombre = @NombreRolPublico; -- ROL FIJADO POR EL SERVIDOR
+
+        IF @idRol IS NULL
+            THROW 50011, 'El rol de registro público (Estudiante) no existe.', 1;
 
         -- UPDLOCK + HOLDLOCK BLOQUEA EL RANGO PARA QUE OTRA SESION NO REGISTRE EL MISMO CORREO A LA VEZ
         IF EXISTS (SELECT 1 FROM VidaU.Usuario WITH (UPDLOCK, HOLDLOCK) WHERE Correo = @Correo)

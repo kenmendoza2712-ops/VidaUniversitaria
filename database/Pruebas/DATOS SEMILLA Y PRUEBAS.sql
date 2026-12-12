@@ -318,13 +318,16 @@ WHERE Correo = 'admin@vidau.example';
 IF @idUsuarioAdmin IS NULL
 BEGIN
     INSERT INTO @u EXEC VidaU.sp_Auth_RegistrarUsuario
-        @idRol = @idRolAdmin,
         @Nombre = 'Ana',
         @Apellidos = 'Administradora',
         @Correo = 'admin@vidau.example',
         @Contrasena = 'Admin#2026';
     SELECT @idUsuarioAdmin = idUsuario FROM @u;
     DELETE FROM @u;
+
+    -- EL REGISTRO PUBLICO YA NO PERMITE ELEGIR ROL: LA SEMILLA SE EJECUTA CON UNA CUENTA ADMINISTRADORA
+    -- DE LA BASE Y ASCIENDE AL PRIMER ADMINISTRADOR DIRECTAMENTE (NO HAY OTRO ADMINISTRADOR QUE USE sp_Auth_CambiarRol).
+    UPDATE VidaU.Usuario SET idRol = @idRolAdmin WHERE idUsuario = @idUsuarioAdmin;
 END;
 
 SELECT @idUsuarioEstudiante = idUsuario
@@ -334,7 +337,6 @@ WHERE Correo = 'kendall.quesada@vidau.example';
 IF @idUsuarioEstudiante IS NULL
 BEGIN
     INSERT INTO @u EXEC VidaU.sp_Auth_RegistrarUsuario
-        @idRol = @idRolEstudiante,
         @Nombre = 'Kendall',
         @Apellidos = 'Quesada',
         @Correo = 'kendall.quesada@vidau.example',

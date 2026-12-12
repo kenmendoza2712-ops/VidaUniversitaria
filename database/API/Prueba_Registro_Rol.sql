@@ -43,8 +43,24 @@ END CATCH;
 REVERT;
 GO
 
-/* PRUEBA 3: confirmar que no quedaron datos de prueba. ESPERADO: 0 */
+/* PRUEBA 3 (NEGATIVA): nombre vacío o solo espacios -> debe rechazarse */
+EXECUTE AS USER = 'app_user';
+
+BEGIN TRY
+    EXEC VidaU.sp_Auth_RegistrarUsuario
+        @Nombre = '   ', @Apellidos = 'Temporal',
+        @Correo = 'prueba.vacio@prueba.com', @Contrasena = N'ClavePrueba123';
+    SELECT 'ERROR: aceptó un nombre vacío' AS Resultado;
+END TRY
+BEGIN CATCH
+    SELECT ERROR_NUMBER() AS Error, ERROR_MESSAGE() AS Mensaje;  -- ESPERADO: 50037
+END CATCH;
+
+REVERT;
+GO
+
+/* PRUEBA 4: confirmar que no quedaron datos de prueba. ESPERADO: 0 */
 SELECT COUNT(*) AS UsuariosDePrueba
 FROM VidaU.Usuario
-WHERE Correo IN ('prueba.registro@prueba.com', 'prueba.admin@prueba.com');
+WHERE Correo IN ('prueba.registro@prueba.com', 'prueba.admin@prueba.com', 'prueba.vacio@prueba.com');
 GO

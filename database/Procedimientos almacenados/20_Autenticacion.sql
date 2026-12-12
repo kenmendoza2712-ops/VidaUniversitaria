@@ -361,6 +361,7 @@ GO
             (SE BUSCA POR NOMBRE EN VidaU.Rol). ASI NADIE PUEDE REGISTRARSE COMO Administrador.
             PARA CREAR UN ADMINISTRADOR SE USA sp_Auth_CambiarRol (LO EJECUTA UN ADMINISTRADOR) O, EN LA
             INSTALACION INICIAL, UNA CUENTA CON PERMISOS DE ADMINISTRACION DE LA BASE (VER DATOS SEMILLA).
+            NOMBRE Y APELLIDOS NO PUEDEN ESTAR NULOS, VACIOS NI SOLO CON ESPACIOS (ERROR 50037).
    ============================================================ */
 CREATE OR ALTER PROCEDURE VidaU.sp_Auth_RegistrarUsuario
     @Nombre      VARCHAR(100),
@@ -383,6 +384,9 @@ BEGIN
 
     BEGIN TRY
         -- VALIDACIONES QUE NO NECESITAN LA BASE DE DATOS (ANTES DE ABRIR LA TRANSACCION)
+        IF @Nombre IS NULL OR LTRIM(RTRIM(@Nombre)) = '' OR @Apellidos IS NULL OR LTRIM(RTRIM(@Apellidos)) = ''
+            THROW 50037, 'El nombre y los apellidos son obligatorios.', 1;
+
         IF @Correo IS NULL OR @Correo NOT LIKE '%_@_%._%' OR @Correo LIKE '% %'
             THROW 50036, 'El correo no tiene un formato válido.', 1;
 

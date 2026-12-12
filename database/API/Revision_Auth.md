@@ -39,3 +39,11 @@ Nota: el README dice que app_readonly tiene SELECT sobre el esquema, pero
 - Se actualizaron `20_Autenticacion.sql`, `PROCEDIMIENTOS COMPLETOS.sql` y `DATOS SEMILLA Y PRUEBAS.sql` (el primer administrador de la semilla se asciende con un `UPDATE`).
 - Sin cambios: identidad autenticada (depende de R4/JWT), algoritmo de contraseñas y validaciones de longitud.
 - Estado: probado en SSMS el 12 de diciembre de 2026 a las 16:20. El registro sin rol quedó como Estudiante, enviar @idRol da el error 8145 y no quedaron datos de prueba.
+
+## Cambios posteriores (misma rama)
+
+- `sp_Auth_RegistrarUsuario` rechaza nombre o apellidos nulos, vacíos o solo espacios (error 50037). Prueba 3 de `Prueba_Registro_Rol.sql`.
+- `Verificacion_Permisos.sql`: `app_user` no puede insertar, actualizar ni borrar en tablas, y se revisan los permisos de `app_admin`.
+- `Plan_Hash_Contrasenas.md`: propuesta del cambio de hash; falta decisión del equipo.
+- Pendiente de otros: identidad desde JWT (R4) y validación de longitud máxima de contraseña en los DTO.
+- Estado: pendiente de ejecutar en SSMS.

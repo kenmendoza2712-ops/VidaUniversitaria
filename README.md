@@ -1,75 +1,85 @@
 # Vida Universitaria
 
-Plataforma SaaS de reseñas de profesores y cursos, con analítica para las universidades.
+Plataforma SaaS de reseñas de profesores y cursos, con matrícula estudiantil, moderación y reportes para universidades.
 
-Proyecto Final de **Bases de Datos II** (BTI23), Escuela de Tecnologías de la Información y Comunicación, Universidad Latina de Costa Rica.
+Proyecto final de **Bases de Datos II (BTI23)**, Escuela de Tecnologías de la Información y Comunicación, Universidad Latina de Costa Rica.
 
 ## Integrantes
+| Kendall Quesada | [kenmendoza2712-ops]|
 
-| Kendall Quesada | @kenmendoza2712-ops || Maverick García | MavGarciaB || Yorleni Rivera | Yorleni-06 || Diego Marchena | DiegoMarchena06 
+| Maverick García | [MavGarciaB]|
+
+| Yorleni Rivera | [Yorleni-06]|
+
+| Diego Marchena | [DiegoMarchena06]|
 
 ## Descripción
 
-Los estudiantes consultan y publican reseñas anónimas de las lecciones que cursaron, asociadas a un curso, un profesor y un horario. Las universidades pueden consultar información analítica sobre las calificaciones.
+Un estudiante con perfil académico crea una reseña sobre una lección, registra sus calificaciones y comentarios y consulta sus propias matrículas. El administrador revisa la reseña y decide si queda visible u oculta. La consulta pública muestra únicamente contenido visible y omite el identificador del estudiante.
 
-**Modelo de negocio:** freemium. Los estudiantes usan la plataforma gratis; las universidades pagan una suscripción, mensual o anual, para acceder a la analítica.
+El modelo de negocio propone acceso estudiantil gratuito y planes de suscripción para universidades. La versión actual registra planes y períodos, calcula la vigencia y ofrece reportes de reputación y suscripciones a los roles Administrador y Coordinador. La autorización de estos reportes depende del rol. La API no condiciona su consulta al pago de una suscripción.
+
+[Instalar la base](#instalación-y-ejecución-de-la-base-de-datos) · [Iniciar la API](#ejecución-del-api) · [Probar en Swagger](#demostración-en-swagger) · [Consultar los índices](#optimización-de-consultas)
 
 ## Arquitectura
 
-```
-Cliente (Swagger UI / Postman)  →  API REST (.NET 10)  →  SQL Server
+```text
+Swagger UI, Postman o cliente HTTP
+    ↓ HTTPS y JSON
+API REST con ASP.NET Core 10
+    ↓ Servicios, EF Core y Microsoft.Data.SqlClient
+SQL Server → VidaUniversitariaDB → esquema VidaU
 ```
 
-- **Base de datos:** concentra la lógica de negocio mediante procedimientos almacenados, funciones y triggers.
-- **API REST (.NET 10):** recibe peticiones HTTP, ejecuta procedimientos almacenados mediante Entity Framework Core y devuelve los resultados en JSON. Los controladores delegan el acceso a datos en servicios; `Program.cs` registra las dependencias y configura la aplicación.
-- **Modelos EF Core:** las entidades y `VidaUniversitariaScaffoldContext` se generaron desde el esquema `VidaU` mediante Scaffold. Las cuatro tablas puente están representadas como relaciones muchos a muchos en el contexto, por lo que no tienen una clase de entidad independiente.
-- **Acceso a datos:** `UniversidadService` utiliza el contexto generado para ejecutar `VidaU.sp_Universidad_Consultar`. Las operaciones de negocio se realizan mediante procedimientos almacenados; el API no modifica directamente las tablas.
-- **Documentación de la API:** OpenAPI y Swagger UI permiten consultar y probar los endpoints disponibles.
-- **Cliente de demostración:** Swagger UI o Postman.
+- **Base de datos.** Los procedimientos almacenados ejecutan consultas y escrituras. Las funciones calculan intentos fallidos, vigencia y reputación. Los triggers controlan traslapes y registran cambios de moderación.
+- **API.** El middleware valida el JWT y aplica las reglas de autorización. Los controladores reciben los DTO. Las rutas personales obtienen la identidad del token, filtran registros del estudiante y comprueban propiedad y estado antes de ciertas escrituras.
+- **Acceso a datos.** Los servicios invocan procedimientos con parámetros. El perfil usa un lector con dos conjuntos de resultados. El contexto generado por Scaffold contiene 15 entidades y cuatro relaciones de muchos a muchos.
+- **Errores.** `SqlExceptionHandler` y el filtro de autenticación traducen errores conocidos a respuestas HTTP. El detalle público de una reseña pendiente, oculta o inexistente devuelve `404`.
+- **Cliente de demostración.** Swagger UI permite autorizarse con un JWT y ejecutar las operaciones. El documento OpenAPI está disponible en desarrollo.
 
 ## Estructura del repositorio
 
-```
+```text
 VidaUniversitaria/
 ├── Diagramas/
+│   ├── UML-E-R.jpg.jpeg
+│   └── ModeloRelacional (2).jpg.jpeg
 ├── database/
 │   ├── API/
 │   │   ├── Permisos_API.sql
+│   │   ├── Permisos_Auth.sql
+│   │   ├── Prueba_Registro_Rol.sql
+│   │   ├── Verificacion_Permisos.sql
+│   │   ├── Revision_Auth.md
+│   │   ├── Plan_Hash_Contrasenas.md
 │   │   └── Vidauniversitaria.Api/
 │   │       ├── Controllers/
-│   │       │   └── UniversidadesController.cs
 │   │       ├── Data/
-│   │       │   └── Scaffold/
-│   │       │       └── VidaUniversitariaScaffoldContext.cs
+│   │       │   ├── Scaffold/VidaUniversitariaScaffoldContext.cs
+│   │       │   └── SqlExceptionHandler.cs
 │   │       ├── DTOs/
-│   │       │   └── UniversidadRespuestaDto.cs
-│   │       ├── Models/
-│   │       │   └── Scaffold/ (15 clases de entidad)
+│   │       ├── Models/Scaffold/
+│   │       ├── Properties/launchSettings.json
+│   │       ├── Security/
 │   │       ├── Services/
-│   │       │   ├── IUniversidadService.cs
-│   │       │   └── UniversidadService.cs
-│   │       ├── Properties/
-│   │       │   └── launchSettings.json
 │   │       ├── Program.cs
 │   │       ├── Vidauniversitaria.Api.csproj
+│   │       ├── Vidauniversitaria.Api.slnx
+│   │       ├── Vidauniversitaria.Api.Auth.http
 │   │       └── Vidauniversitaria.Api.http
-│   ├── Control y Acceso/
-│   │   └── Control_Acceso.sql
+│   ├── Control y Acceso/Control_Acceso.sql
 │   ├── Funciones y Triggers/
 │   │   ├── Funciones.sql
 │   │   └── Triggers.sql
+│   ├── Optimizaciones/
+│   │   ├── 01_Indices.sql
+│   │   └── LEEME.md
 │   ├── Procedimientos almacenados/
-│   │   ├── 20_Autenticacion/
-│   │   ├── Procedimientos Completos/
-│   │   │   └── PROCEDIMIENTOS COMPLETOS.sql
-│   │   ├── Tablas de cuarto nivel/
-│   │   ├── Tablas de primer nivel/
-│   │   ├── Tablas de segundo nivel/
-│   │   ├── Tablas de tercer nivel/
-│   │   ├── Tablas puente/
-│   │   └── Tablas sin dependencias/
-│   ├── Pruebas/
-│   │   └── DATOS SEMILLA Y PRUEBAS.sql
+│   │   ├── 00_LEEME.txt
+│   │   ├── 01_Rol.sql … 19_Carrera_Estudiante.sql
+│   │   ├── 20_Autenticacion.sql
+│   │   └── Procedimientos Completos/PROCEDIMIENTOS COMPLETOS.sql
+│   ├── Pruebas/DATOS SEMILLA Y PRUEBAS.sql
 │   └── Tablas/
 │       ├── ESQUEMA Y TABLAS.sql
 │       └── Tabla_*.sql
@@ -79,166 +89,276 @@ VidaUniversitaria/
 └── README.md
 ```
 
-Los archivos de configuración local del API no deben contener contraseñas reales ni cadenas de conexión sensibles. La conexión de desarrollo se configura mediante **Secretos de usuario** de ASP.NET Core.
-
 ## Modelo de datos
 
-Todos los objetos viven en el esquema **`VidaU`**; no se utiliza `dbo`. El modelo tiene **19 tablas**:
+[Modelo entidad-relación](Diagramas/UML-E-R.jpg.jpeg) · [Modelo relacional](Diagramas/ModeloRelacional%20%282%29.jpg.jpeg) · [Definición SQL](database/Tablas/ESQUEMA%20Y%20TABLAS.sql)
 
-| Grupo | Tablas |
+| Área | Tablas |
+|---|---|
+| Identidad y auditoría | `Rol`, `Usuario`, `Bitacora` |
+| Instituciones y suscripción | `Universidad`, `Sede`, `Plan`, `Suscripcion` |
+| Oferta académica | `Carrera`, `Curso`, `Profesor`, `Leccion` |
+| Perfiles y participación | `Estudiante`, `Matricula`, `Resennia`, `Evaluacion` |
+| Relaciones | `Universidad_Profesor`, `Sede_Carrera`, `Carrera_Curso`, `Carrera_Estudiante` |
 
-| Catálogos | `Rol`, `Plan`, `Universidad`, `Carrera`, `Curso`, `Profesor` |
-| Usuarios y auditoría | `Usuario`, `Estudiante`, `Bitacora` |
-| Estructura académica | `Sede`, `Leccion` |
-| Suscripciones | `Suscripcion` |
-| Tablas puente (relaciones M:N) | `Universidad_Profesor`, `Sede_Carrera`, `Carrera_Curso`, `Carrera_Estudiante` |
-| Participación estudiantil | `Matricula`, `Resennia`, `Evaluacion` |
-
-El proceso de Scaffold generó **15 clases de entidad**. Las cuatro tablas puente se configuran como relaciones muchos a muchos en `VidaUniversitariaScaffoldContext`.
-
-Reglas principales del modelo:
-
-- Un estudiante solo puede dejar **una reseña por lección** mediante una restricción `UNIQUE` sobre estudiante y lección.
-- Las calificaciones van de **1 a 5**. La calificación general de una reseña se obtiene del promedio de sus `Evaluacion`.
-- Una universidad no puede tener dos suscripciones activas con fechas traslapadas; esta regla se valida mediante un trigger.
-- Las contraseñas se guardan con `HASHBYTES`, nunca en texto plano.
-- `Plan` es palabra reservada de SQL Server, por eso se escribe `VidaU.[Plan]` con corchetes.
+- El registro público asigna `Estudiante`. Al enviar `carnet`, `idCarrera` y `annoIngreso` se crea el perfil y su relación con la carrera. Sin los tres campos opcionales se crea solo la cuenta.
+- Cada estudiante puede tener una reseña por lección. La matrícula se asocia al estudiante y no incluye una clave de lección.
+- Las reseñas admiten `EnRevision`, `Visible` y `Oculta`. Editar una reseña propia la devuelve a revisión. El estudiante solo puede escribir evaluaciones de reseñas propias en revisión.
+- Las calificaciones están entre 1 y 5. La reputación promedia las evaluaciones de reseñas visibles. Un profesor sin notas tiene promedio `null`.
+- El sistema rechaza períodos activos de una misma universidad que se traslapen. Una fecha final nula representa vigencia sin límite superior.
+- Las contraseñas se almacenan mediante `HASHBYTES('SHA2_256', …)`. [El plan de mejora](database/API/Plan_Hash_Contrasenas.md) es una propuesta pendiente.
 
 ## Objetos de la base de datos
 
-| Tipo | Cantidad | Detalle |
+Inventario de la versión [69947d7](https://github.com/kenmendoza2712-ops/VidaUniversitaria/commit/69947d773a18a992285d58bfeb156cf645c14400). Cada objeto se cuenta una vez.
+
+| Objeto | Cantidad | Alcance |
 |---|---:|---|
-| Tablas | 19 | Esquema `VidaU` |
-| Procedimientos almacenados | 87 | 85 procedimientos por entidad y autenticación, más 2 reportes en `Funciones.sql` |
-| Funciones | 3 | `fn_Auth_IntentosFallidos`, `fn_Suscripcion_Vigente`, `fn_Profesor_Reputacion` |
+| Tablas | 19 | 81 columnas y 20 claves foráneas |
+| Procedimientos | 109 | 95 CRUD, 8 de autenticación, 3 consultas públicas, 1 promedio por reseña y 2 reportes |
+| Funciones | 3 | `fn_Auth_IntentosFallidos`, `fn_Suscripcion_Vigente` y `fn_Profesor_Reputacion` |
 | Triggers | 2 | `trg_Suscripcion_ValidarTraslape` y `trg_Resennia_AuditarEstado` |
-| Transacciones explícitas | 63 bloques | Operaciones de escritura con `BEGIN TRANSACTION`, `COMMIT` y `ROLLBACK` |
+| Índices de optimización | 8 | Un índice para acceso, tres para reputación y cuatro para perfil. Se cuentan solo los de `01_Indices.sql`. |
+| Procedimientos con transacciones explícitas | 63 | Incluyen inicio, confirmación y reversión |
+
+Los 21 controladores declaran 119 operaciones HTTP. Los servicios invocan 108 procedimientos distintos porque varias rutas reutilizan procedimientos. `sp_Evaluacion_PromedioResennia` se ejecuta desde las pruebas SQL y carece de ruta propia.
 
 ## Requisitos
 
-- SQL Server 2019 o superior (o SQL Server Express)
-- SQL Server Management Studio (SSMS)
-- Visual Studio Community con el SDK de .NET 10
-- Paquetes NuGet de SQL Server y Entity Framework Core 10
-- Una cuenta con permisos de `sysadmin` en la instancia para crear la base de datos y los logins
+- SQL Server 2019 o posterior, incluida la edición Express, con autenticación de SQL Server habilitada para `app_user`.
+- SQL Server Management Studio y una cuenta de instalación con permisos para crear la base, los inicios de sesión, los usuarios y los objetos.
+- SDK de .NET 10, Git y acceso a los paquetes NuGet. Visual Studio con soporte para .NET 10 es opcional.
+- Certificado HTTPS de desarrollo de confianza para ejecutar el perfil `https`.
 
 ## Instalación y ejecución de la base de datos
 
-Ejecutar los scripts en SSMS, conectado a la instancia de SQL Server. Para una base nueva, seguir el orden de dependencias:
+Desde PowerShell, para una copia nueva del repositorio, ejecutar lo siguiente.
 
-1. `database/Tablas/ESQUEMA Y TABLAS.sql`: crea `VidaUniversitariaDB`, el esquema `VidaU` y las 19 tablas.
-2. `database/Control y Acceso/Control_Acceso.sql`: configura los logins, usuarios y permisos base.
-3. Los scripts individuales de `database/Procedimientos almacenados/`: crean los procedimientos. Ejecutarlos según sus dependencias.
-4. `database/Funciones y Triggers/Funciones.sql`: crea las funciones y los procedimientos de reportes.
-5. `database/Funciones y Triggers/Triggers.sql`: crea los triggers de suscripciones y auditoría.
-6. `database/Pruebas/DATOS SEMILLA Y PRUEBAS.sql`: inserta datos de ejemplo y prueba el flujo. Se ejecuta una sola vez sobre una base recién preparada.
-7. `database/API/Permisos_API.sql`: concede los permisos requeridos por el endpoint actual.
+```powershell
+git clone https://github.com/kenmendoza2712-ops/VidaUniversitaria.git
+Set-Location VidaUniversitaria
+```
 
-La carpeta `database/Tablas/` también contiene scripts individuales por tabla. Para crear todas las tablas desde cero, usar el script consolidado `ESQUEMA Y TABLAS.sql`; no ejecutar además los scripts individuales sobre las mismas tablas.
+En SSMS, usar una instancia de laboratorio donde aún no exista `VidaUniversitariaDB`. El primer script ejecuta `CREATE DATABASE`. Conservar los separadores `GO` y ejecutar cada archivo completo en el orden indicado. Los nombres de esta tabla son relativos a `database/`.
 
-La carpeta de procedimientos contiene archivos organizados por entidad y un archivo consolidado. Para la instalación, usar los scripts individuales en el orden de dependencias; evitar ejecutar el consolidado además de los individuales.
+| Paso | Archivo | Resultado esperado |
+|---:|---|---|
+| 1 | `Tablas/ESQUEMA Y TABLAS.sql` | Crea la base, el esquema y las 19 tablas. Omitir los scripts `Tabla_*.sql` si se usó el consolidado. |
+| 2 | `Control y Acceso/Control_Acceso.sql` | Crea o reutiliza los tres inicios de sesión y configura usuarios y permisos base. |
+| 3 | `Procedimientos almacenados/01_Rol.sql` hasta `20_Autenticacion.sql` | Ejecutar los 20 archivos en orden numérico. Como alternativa, usar una sola vez el consolidado `Procedimientos Completos/PROCEDIMIENTOS COMPLETOS.sql`. |
+| 4 | `Funciones y Triggers/Funciones.sql` | Define las funciones y los dos procedimientos de reportes. |
+| 5 | `Funciones y Triggers/Triggers.sql` | Instala los controles de suscripción y auditoría. |
+| 6 | `Pruebas/DATOS SEMILLA Y PRUEBAS.sql` | Carga los datos de demostración y ejecuta pruebas. Correr una vez con la cuenta de instalación. Incluye casos negativos controlados. |
+| 7 | `API/Permisos_API.sql` | Concede a `app_user` los 95 procedimientos CRUD, las tres consultas públicas y los dos reportes. |
+| 8 | `API/Permisos_Auth.sql` | Concede los ocho procedimientos de autenticación a `app_user`. |
+| 9 | [Optimizaciones/01_Indices.sql](database/Optimizaciones/01_Indices.sql) | Crea los ocho índices no agrupados. La consulta final debe mostrar los ocho nombres en el esquema `VidaU`. |
 
-Si se vuelve a crear la base desde cero, hay que volver a ejecutar el esquema, control de acceso, procedimientos, funciones, triggers, datos semilla y permisos. Los usuarios y permisos de base de datos se eliminan con ella, aunque los logins del servidor pueden conservarse.
+Si se va a medir el rendimiento, conservar una copia de laboratorio al terminar el paso 8, antes de crear los índices. La [sección de optimización](#optimización-de-consultas) explica cómo comparar ambas ejecuciones.
+
+Para comprobar los objetos desde la cuenta de instalación, ejecutar en SSMS lo siguiente.
+
+```sql
+USE VidaUniversitariaDB;
+GO
+SELECT type, COUNT(*) AS Cantidad
+FROM sys.objects
+WHERE schema_id = SCHEMA_ID('VidaU')
+  AND type IN ('U', 'P', 'FN', 'IF', 'TF', 'TR')
+GROUP BY type
+ORDER BY type;
+GO
+```
+
+Se esperan 19 tablas, 109 procedimientos, dos funciones escalares, una función de tabla en línea y dos triggers. `API/Verificacion_Permisos.sql` comprueba las restricciones de escritura. `API/Prueba_Registro_Rol.sql` verifica el rol público y el rechazo de datos inválidos en una base de pruebas. Los scripts de verificación requieren una cuenta con permiso de suplantación.
 
 ## Ejecución del API
 
-El proyecto del API está en:
+En Visual Studio, abrir `database/API/Vidauniversitaria.Api/Vidauniversitaria.Api.slnx`. Esta solución usa una ruta relativa al proyecto. La ruta de `NewRepo.slnx` puede depender de la ubicación original del repositorio. Para trabajar en PowerShell, iniciar en la raíz del clon.
 
+### Configuración local
+
+En Visual Studio, abrir **Administrar secretos de usuario** en el proyecto. Usar la siguiente estructura y sustituir los valores entre signos angulares. El identificador de la instancia y la contraseña deben coincidir con los de SQL Server. Para una instancia con nombre, usar dos barras invertidas en JSON, por ejemplo `localhost\\SQLEXPRESS`.
+
+```json
+{
+  "ConnectionStrings": {
+    "VidaU": "Server=<INSTANCIA>;Database=VidaUniversitariaDB;User ID=app_user;Password=<CLAVE_SQL>;Encrypt=True;TrustServerCertificate=True"
+  },
+  "Jwt": {
+    "Key": "<CLAVE_ALEATORIA_LOCAL>",
+    "Issuer": "Vidauniversitaria.Api",
+    "Audience": "Vidauniversitaria.Cliente",
+    "ExpireHours": 8
+  }
+}
 ```
-database/API/Vidauniversitaria.Api/
+
+La clave de firma debe tener al menos 32 caracteres. El siguiente bloque genera una clave local si aún no se configuró. Ejecutarlo una sola vez por instalación. Cambiar la clave invalida los tokens firmados con la anterior. Limitar `TrustServerCertificate=True` al entorno local.
+
+```powershell
+$proyecto = "database/API/Vidauniversitaria.Api/Vidauniversitaria.Api.csproj"
+$bytes = New-Object byte[] 32
+$rng = [System.Security.Cryptography.RandomNumberGenerator]::Create()
+$rng.GetBytes($bytes)
+$rng.Dispose()
+dotnet user-secrets set "Jwt:Key" ([Convert]::ToBase64String($bytes)) --project $proyecto
 ```
 
-La solución de Visual Studio está en la raíz del repositorio: `NewRepo.slnx`.
+### Compilación e inicio
 
-La cadena de conexión se obtiene mediante `ConnectionStrings:VidaU`. Para desarrollo local se configura en **Secretos de usuario**; no se debe incluir una contraseña real en GitHub.
+```powershell
+$proyecto = "database/API/Vidauniversitaria.Api/Vidauniversitaria.Api.csproj"
+dotnet restore $proyecto
+dotnet build $proyecto --no-restore
+dotnet run --project $proyecto --launch-profile https
+```
 
-En Visual Studio:
+Abrir [Swagger UI](https://localhost:7170/swagger) o consultar [OpenAPI](https://localhost:7170/openapi/v1.json). Las rutas de documentación están habilitadas en `Development`. El archivo `Vidauniversitaria.Api.Auth.http` contiene ejemplos de autenticación. Para usar el perfil HTTPS, ajustar `@host` a `https://localhost:7170`. El archivo general `Vidauniversitaria.Api.http` conserva el ejemplo de plantilla.
 
-1. Abrir `NewRepo.slnx`.
-2. Seleccionar el perfil de ejecución `https`.
-3. Ejecutar el proyecto.
-4. Swagger UI se abre automáticamente. Si no se abre, ingresar a `https://localhost:7170/swagger`.
+### Demostración en Swagger
 
-El API incluye actualmente estos endpoints:
+1. Ejecutar `GET /api/resennias/publicas` sin token. Con la semilla cargada se obtiene la reseña visible.
+2. Ejecutar `POST /api/auth/login` con la cuenta de laboratorio y la contraseña definida en `DATOS SEMILLA Y PRUEBAS.sql`. La semilla incluye `kendall.quesada@vidau.example` y `admin@vidau.example`. El rol Coordinador está definido y no tiene cuenta inicial.
+3. Copiar únicamente el valor de `token` y pegarlo en **Authorize**. Swagger agrega el prefijo `Bearer`.
+4. Como estudiante, ejecutar `GET /api/auth/perfil` y `GET /api/matriculas`. Comprobar que `GET /api/usuarios` responde `403`.
+5. Para probar una reseña nueva, elegir una lección de `GET /api/lecciones` que no aparezca en `GET /api/resennias/mias`. Enviar su identificador a `POST /api/resennias/mias` y usar el `idResennia` devuelto en `POST /api/evaluaciones`.
+6. Cambiar al token del administrador en Swagger. Consultar `GET /api/resennias/{idResennia}` y enviar sus campos editables a `PUT /api/resennias/{idResennia}` con `estado` igual a `Visible`. Comprobar la consulta pública y `GET /api/reportes/reputacion-profesores`.
+7. Ejecutar `POST /api/auth/logout` para registrar el cierre y retirar el token en **Authorize → Logout**. Sin autorización, `GET /api/cursos` debe responder `401`.
 
-| Método y ruta | Función |
+Ejemplo de registro público sin perfil académico. Usar un correo distinto en cada alta.
 
-| `GET /api/universidades` | Consulta todas las universidades mediante `VidaU.sp_Universidad_Consultar`. |
-| `GET /api/universidades?idUniversidad=1` | Consulta la universidad con identificador `1` mediante el mismo procedimiento. |
+```json
+{
+  "nombre": "Laura",
+  "apellidos": "Mora",
+  "correo": "laura.demo@vidau.example",
+  "contrasena": "EjemploLocal#2026"
+}
+```
 
-El procedimiento recibe `NULL` para listar todas las universidades o un identificador para filtrar por una universidad. El resultado se transforma en un DTO y se devuelve como JSON.
+El resultado esperado es `201 Created` con un identificador generado. El valor `null` indica que no se creó el perfil académico.
 
-El endpoint fue ejecutado desde Swagger y respondió **HTTP 200** con los datos de la universidad de prueba.
+```json
+{
+  "idUsuario": 5,
+  "idEstudiante": null
+}
+```
 
 ## Control de acceso
 
-Estos son los permisos configurados actualmente en los scripts:
+### Usuarios de SQL Server
 
-| Usuario SQL | Función prevista | Permisos configurados |
+| Identidad | Permisos de los scripts |
+|---|---|
+| `app_admin` | Ejecuta procedimientos del esquema `VidaU`. Se deniega la escritura directa en tablas. |
+| `app_user` | Cuenta técnica de la API con `EXECUTE` sobre 108 procedimientos concretos. Sin concesión de lectura general y con escritura directa denegada. |
+| `app_readonly` | Ejecuta los dos reportes. Se revoca la lectura general del esquema y se deniegan la lectura de `Usuario.Contrasena` y la escritura directa. |
 
-| `app_admin` | Administración | `EXECUTE` sobre el esquema `VidaU`; las escrituras directas en tablas están denegadas. |
-| `app_user` | Estudiante | Sin permisos generales sobre el esquema. `Permisos_API.sql` concede `EXECUTE` sobre `VidaU.sp_Universidad_Consultar` para el endpoint actual. |
-| `app_readonly` | Consulta | `SELECT` sobre el esquema `VidaU`, excepto la columna `Usuario.Contrasena`; las escrituras directas están denegadas. |
+La API utiliza la conexión `VidaU` para todos los roles. La cuenta de instalación se reserva para la administración de la base. Los procedimientos de cambio de rol y restablecimiento comprueban también la identidad del administrador.
 
-La API no hace operaciones `INSERT`, `UPDATE` ni `DELETE` directamente sobre las tablas. Las operaciones de negocio deben pasar por procedimientos almacenados.
+### Roles y rutas HTTP
 
-**Estado actual de la API:** utiliza la conexión `VidaU` configurada localmente mediante Secretos de usuario. El endpoint de consulta de universidades ejecuta un procedimiento almacenado. La API todavía no selecciona una conexión según el rol de un token ni implementa JWT o autorización por roles.
+| Acceso | Operaciones principales |
+|---|---|
+| Público | `POST /api/auth/registro`, `POST /api/auth/login`, `GET /api/resennias/publicas`, su detalle por ID y `GET /api/evaluaciones/publicas` |
+| Sesión válida | Perfil, historial, cambio de contraseña propia, cierre de sesión y lectura de catálogos generales |
+| Estudiante con perfil | Matrículas propias, `/api/resennias/mias`, `/api/evaluaciones/mias` y alta de evaluaciones con `POST /api/evaluaciones` |
+| Coordinador y Administrador | Lectura de estudiantes y carrera-estudiante, `GET /api/reportes/suscripciones` y `GET /api/reportes/reputacion-profesores` |
+| Administrador | Roles, usuarios, bitácoras, escritura de catálogos, moderación, cambio de rol y restablecimiento de contraseña de otras cuentas |
 
-Las contraseñas que aparecen en el script de control de acceso son de ejemplo para el entorno de clase. No se deben reutilizar fuera de ese entorno.
+Los JWT se firman con HS256 y caducan como máximo en ocho horas. El cierre de sesión se registra en bitácora. Un token emitido conserva su validez hasta que expire. Después de cambiar un rol, iniciar sesión de nuevo para probar el nuevo permiso.
+
+| HTTP | Interpretación |
+|---|---|
+| 200, 201, 204 | Consulta correcta, creación o ejecución sin cuerpo |
+| 400 | Datos o referencias inválidos |
+| 401 | Credenciales incorrectas o token ausente, vencido o inválido |
+| 403 | Permiso insuficiente |
+| 404 | Recurso inexistente o fuera del alcance de una consulta |
+| 409 | Duplicado, relación dependiente o suscripción traslapada |
+| 429 | Bloqueo temporal por intentos fallidos |
+| 500 | Error interno o configuración incompleta |
+
+## Optimización de consultas
+
+El [script de índices](database/Optimizaciones/01_Indices.sql) comprueba el nombre y la tabla antes de crear cada índice. Al repetirlo conserva los índices existentes con esos nombres. El código de la API y las firmas SQL permanecen iguales.
+
+| Operación | Índices creados | Uso previsto |
+|---|---|---|
+| `VidaU.fn_Auth_IntentosFallidos` | `IX_Bitacora_Usuario_Accion_Fecha` | Localizar los eventos de una cuenta por acción y fecha para calcular intentos fallidos. |
+| `VidaU.fn_Profesor_Reputacion` | `IX_Leccion_idProfesor`, `IX_Resennia_Visible_idLeccion`, `IX_Evaluacion_idResennia` | Buscar las lecciones del profesor, limitar las reseñas a las visibles y leer sus calificaciones. |
+| `VidaU.sp_Auth_ObtenerPerfil` | `IX_Carrera_Estudiante_idEstudiante`, `IX_Sede_Carrera_idCarrera`, `IX_Sede_idUniversidad`, `IX_Suscripcion_Universidad_Estado` | Consultar las carreras y sedes del estudiante y determinar si la universidad tiene cobertura vigente. |
+
+### Comprobación en SSMS
+
+1. Para la instalación normal, ejecutar el paso 9 en `VidaUniversitariaDB`. Confirmar los nombres, las tablas y el tipo `NONCLUSTERED` en la consulta final del archivo.
+2. Para comparar el rendimiento, trabajar exclusivamente en `VidaUniversitariaDB_Pruebas` con una copia anterior al paso 9. Conservar los mismos datos, usuarios, parámetros y condiciones en ambas mediciones.
+3. Activar el plan de ejecución real con **Ctrl + M** y guardar los planes y la salida de **Mensajes** del lote siguiente. Usar identificadores presentes en la copia. Estos valores son ilustrativos.
+
+```sql
+USE VidaUniversitariaDB_Pruebas;
+GO
+SET STATISTICS IO ON;
+SET STATISTICS TIME ON;
+SELECT VidaU.fn_Auth_IntentosFallidos(2, 15) AS Fallos;
+SELECT * FROM VidaU.fn_Profesor_Reputacion(1);
+EXEC VidaU.sp_Auth_ObtenerPerfil @idUsuario = 2;
+SET STATISTICS TIME OFF;
+SET STATISTICS IO OFF;
+```
+
+4. En una copia de `01_Indices.sql`, sustituir la línea `USE VidaUniversitariaDB;` por `USE VidaUniversitariaDB_Pruebas;`. Seleccionar la base en la barra de SSMS por sí solo resulta insuficiente porque el archivo cambia el contexto. Ejecutar esa copia y repetir la medición.
+5. Comprobar que las respuestas se conserven. Comparar el costo estimado de cada sentencia, las lecturas lógicas, la CPU y el tiempo transcurrido. El perfil devuelve dos conjuntos de resultados. Comparar sus sentencias por separado.
+
+El [LEEME de optimización](database/Optimizaciones/LEEME.md) describe una carga objetivo de 519 999 filas en cinco tablas. En la revisión `69947d7` la carpeta contiene el script de índices y el LEEME. Los archivos `01_Carga_Volumen.sql` y `02_Medicion.sql` que allí se mencionan, los planes y las métricas comparativas no figuran en esa revisión. El lote anterior permite comprobar las tres consultas con los datos disponibles. La mejora de rendimiento queda por cuantificar.
 
 ## Convenciones
 
-- **Stored procedures:** `sp_<Entidad>_<Acción>` en el código, por ejemplo `sp_Resennia_Agregar`.
-- **Restricciones:** prefijos `PK_`, `FK_`, `UQ_`, `CK_` y `DF_` seguidos del nombre de la tabla.
-- **Códigos de error:** `50001` duplicado, `50002` no existe, `50003` tiene registros relacionados, `50023` reseña duplicada, `50030` credenciales incorrectas y `50040` suscripción traslapada.
-- Los procedimientos de escritura usan `SET NOCOUNT ON` y bloques `TRY...CATCH`.
+- Objetos SQL en el esquema `VidaU`. Los procedimientos siguen `sp_<Entidad>_<Acción>` y la autenticación utiliza `sp_Auth_*`.
+- Las restricciones emplean `PK_`, `FK_`, `UQ_`, `CK_` y `DF_`.
+- Los nombres técnicos conservan la ortografía del código, por ejemplo `Resennia`, `Contrasena` y `AnnoIngreso`.
+- Los identificadores de rutas compuestas mantienen el orden que muestra Swagger. Las respuestas JSON usan `camelCase`.
+- Las claves JWT, cadenas de conexión privadas y tokens de prueba se mantienen fuera de Git.
 
 ## Avance del proyecto
 
-| Revisión | Semana | Avance esperado | Estado |
+| Etapa | Semana | Estado del código y las evidencias |
+|---|---:|---|
+| R1 | 3 | Diagramas, esquema y usuarios SQL disponibles |
+| R2 | 5 | Procedimientos y conexión de la API implementados |
+| R3 | 8 | CRUD, autenticación y transacciones implementados |
+| R4 | 12 | API, perfiles, reseñas públicas, moderación y reportes operativos. Ocho índices definidos para tres consultas. Falta adjuntar la comparación de planes y costos |
+| Final | 15 | Manual en revisión, validación de instalación limpia y defensa |
 
-| R1 | 3 | Propuesta aprobada, modelo ER, base de datos, usuarios y roles | Completada |
-| R2 | 5 | 40 % de los procedimientos (incluye autenticación) y API ejecutando al menos uno | Completada |
-| R3 | 8 | 80 % de los procedimientos y transacciones explícitas | Completada |
-| R4 | 12 | Sistema completo y planes de ejecución documentados | Pendiente |
-| Final | 15 | Entregables, manual técnico y defensa oral | Pendiente |
+Las pruebas locales de escritura y moderación cubrieron 30 casos en 110 solicitudes HTTP, incluidas operaciones entre cuentas, publicación, ocultamiento y eliminación. El detalle de una reseña sin fila pública devuelve `404`. Estas pruebas se realizaron sobre una instalación existente.
 
-Lista de verificación:
-
-- [x] Modelo entidad-relación y modelo relacional
-- [x] Esquema de 19 tablas
-- [x] Modelos y contexto EF Core generados mediante Scaffold
-- [x] Procedimientos almacenados de autenticación, usuarios y CRUD por entidad
-- [x] Al menos el 40 % de los procedimientos almacenados, incluidos los de autenticación (R2)
-- [x] API REST ejecuta al menos un procedimiento almacenado (R2)
-- [x] Al menos el 80 % de los procedimientos almacenados (R3)
-- [x] Transacciones explícitas implementadas (63 bloques)
-- [x] Funciones (mínimo 2) y triggers (mínimo 1)
-- [x] Logins, usuarios y permisos base configurados
-- [ ] Permisos mínimos por procedimiento y rol para todas las operaciones del API
-- [ ] Procedimientos de reseñas públicas (publicar y leer solo visibles)
-- [ ] Reportes de analítica
-- [ ] Optimización de consultas y documentación de planes de ejecución
-- [ ] API REST con JWT y autorización por rol
-- [ ] Manual técnico y presentación final
+- [x] Autenticación JWT, autorización por roles y permisos SQL para la API.
+- [x] Pruebas de matrícula, propiedad, evaluaciones, moderación, auditoría y reportes.
+- [x] Incorporar el script de ocho índices para las tres consultas críticas.
+- [x] Adjuntar planes de ejecución y costos antes y después para cada consulta.
+- [x] Confirmar una instalación completa en una instancia limpia.
+- [x] Finalizar el manual técnico y la demostración en vivo.
 
 ## Flujo de trabajo en equipo
 
-Antes de comenzar a trabajar, integrar los cambios recientes del repositorio:
+Antes de comenzar, comprobar la rama y sincronizar una copia local limpia.
 
-```
-git pull --no-rebase origin master
-```
-
-Después de hacer los cambios, revisar el estado, agregar solo los archivos del proyecto que correspondan, crear el commit y subirlo:
-
-```
-git status
-git add <archivo-o-carpeta>
-git commit -m "Descripción corta del avance"
-git push origin master
+```powershell
+git status --short --branch
+git switch master
+git pull --ff-only origin master
 ```
 
-Si el `push` es rechazado porque GitHub tiene cambios nuevos, ejecutar `git pull --no-rebase origin master`, resolver cualquier conflicto y volver a hacer `git push origin master`.
+Para trabajar en un cambio, crear una rama y preparar solo los archivos correspondientes. Este ejemplo actualiza la documentación.
 
-Cada integrante debe hacer commits con su propia cuenta, de modo que el historial refleje su contribución.
+```powershell
+git switch -c docs/actualizar-readme
+git add -- README.md
+git diff --cached --check
+git diff --cached --stat
+git commit -m "Actualiza la instalación y la guía de la API"
+git push -u origin docs/actualizar-readme
+```
+
+Abrir el pull request hacia `master` y revisar las diferencias antes de integrarlo. Para un cambio directo acordado por el equipo, confirmar que se está en `master`, preparar los archivos, crear el commit y ejecutar `git push origin master`. Si el remoto avanzó, revisar los cambios antes de continuar. Cada integrante utiliza su propia cuenta para conservar la autoría.

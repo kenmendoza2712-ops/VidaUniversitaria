@@ -26,6 +26,7 @@ using Vidauniversitaria.Api.Services.CarreraEstudiantes;
 using Vidauniversitaria.Api.Services.Bitacoras;
 using Vidauniversitaria.Api.Services.Roles;
 using Vidauniversitaria.Api.Services.Usuarios;
+using Vidauniversitaria.Api.Services.Auth;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -73,6 +74,7 @@ builder.Services.AddScoped<ICarreraEstudianteService, CarreraEstudianteService>(
 builder.Services.AddScoped<IBitacoraService, BitacoraService>();
 builder.Services.AddScoped<IRolService, RolService>();
 builder.Services.AddScoped<IUsuarioService, UsuarioService>();
+builder.Services.AddScoped<IAuthService, AuthService>();
 
 // Paso 4c: JWT y políticas de autorización antes de builder.Build().
 builder.Services.Configure<JwtOptions>(builder.Configuration.GetSection(JwtOptions.Seccion));

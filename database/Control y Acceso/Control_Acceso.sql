@@ -23,9 +23,10 @@ BEGIN
 END
 GO
 
--- app_user: estudiante. Solo puede ejecutar los procedures de consulta,
--- matrícula y reseñas propias (se otorgará EXECUTE por procedure en la
--- Parte 3, una vez que existan).
+-- app_user: identidad técnica que utiliza la API. No tiene acceso directo
+-- a tablas; recibe EXECUTE por procedimiento en Permisos_API.sql y
+-- Permisos_Auth.sql. Los roles y permisos de cada operación se validan
+-- en los endpoints mediante JWT.
 IF NOT EXISTS (SELECT 1 FROM sys.server_principals WHERE name = 'app_user')
 BEGIN
     CREATE LOGIN app_user WITH PASSWORD = 'Proyecto_User#2026';
@@ -78,10 +79,8 @@ GO
 GRANT EXECUTE ON SCHEMA :: VidaU TO app_admin;
 GO
 
--- app_user: sin permisos generales todavía. Recibirá EXECUTE
--- procedure por procedure en la Parte 3, solo sobre lo que un
--- estudiante debe poder hacer.
--- (Intencionalmente no se otorga nada aquí; mínimo privilegio.)
+-- app_user: no recibe EXECUTE global sobre el esquema. Los permisos se
+-- conceden procedimiento por procedimiento en los scripts de API.
 
 -- app_readonly: solo SELECT sobre el esquema, para consultar vistas
 -- analíticas cuando existan. No tiene EXECUTE sobre procedures.

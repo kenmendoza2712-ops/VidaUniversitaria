@@ -28,7 +28,7 @@ using Vidauniversitaria.Api.Services.Suscripciones;
 using Vidauniversitaria.Api.Services.Universidades;
 using Vidauniversitaria.Api.Services.UniversidadProfesores;
 using Vidauniversitaria.Api.Services.Usuarios;
-using Vidauniversitaria.Api.Services.Auth;
+
 
 var builder = WebApplication.CreateBuilder(args);
 

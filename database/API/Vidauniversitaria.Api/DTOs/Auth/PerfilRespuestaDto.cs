@@ -25,4 +25,7 @@ public sealed class PerfilRespuestaDto
     public string? Carnet { get; set; }
     public string? CarreraEstudiante { get; set; }
     public int? AnnoIngreso { get; set; }
+
+    /// <summary>Universidades, sedes y carreras vinculadas al perfil estudiantil.</summary>
+    public List<PerfilUbicacionDto> Ubicaciones { get; set; } = [];
 }

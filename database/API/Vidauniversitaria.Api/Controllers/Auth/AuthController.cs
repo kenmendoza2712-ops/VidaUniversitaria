@@ -53,7 +53,8 @@ public sealed class AuthController : ControllerBase
         CancellationToken cancellationToken)
     {
         var respuesta = await _service.RegistrarAsync(registro, cancellationToken);
-        return CreatedAtAction(nameof(ObtenerPerfil), respuesta);
+        // El perfil requiere JWT; tras el registro el cliente aún no tiene token.
+        return StatusCode(StatusCodes.Status201Created, respuesta);
     }
 
     /// <summary>

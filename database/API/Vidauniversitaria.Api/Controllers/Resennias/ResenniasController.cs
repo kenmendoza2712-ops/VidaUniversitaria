@@ -34,8 +34,11 @@ public sealed class ResenniasController : ControllerBase
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [HttpGet("publicas/{idResennia:int}")]
     public async Task<ActionResult<ResenniaPublicaDto>> ConsultarPublicaPorId(
-        int idResennia, CancellationToken cancellationToken) =>
-        Ok(await _resenniaService.ConsultarPublicaPorIdAsync(idResennia, cancellationToken));
+        int idResennia, CancellationToken cancellationToken)
+    {
+        var resennia = await _resenniaService.ConsultarPublicaPorIdAsync(idResennia, cancellationToken);
+        return resennia is null ? NotFound() : Ok(resennia);
+    }
 
     /// <summary>La lectura completa y la moderación se reservan a administración.</summary>
     [Authorize(Roles = NombresRol.Administrador)]

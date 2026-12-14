@@ -16,8 +16,8 @@ public interface IResenniaService
     /// <summary>Obtiene únicamente reseñas visibles y sin datos del estudiante.</summary>
     Task<List<ResenniaPublicaDto>> ConsultarPublicasAsync(CancellationToken cancellationToken);
 
-    /// <summary>Obtiene una reseña solo si está visible, sin datos del estudiante.</summary>
-    Task<ResenniaPublicaDto> ConsultarPublicaPorIdAsync(int idResennia, CancellationToken cancellationToken);
+    /// <summary>Devuelve la reseña pública o null si no existe o no está visible.</summary>
+    Task<ResenniaPublicaDto?> ConsultarPublicaPorIdAsync(int idResennia, CancellationToken cancellationToken);
 
     /// <summary>
     /// Obtiene una reseña por su identificador.

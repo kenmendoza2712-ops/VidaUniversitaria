@@ -34,13 +34,13 @@ public sealed class ResenniaService : IResenniaService
             $"EXEC VidaU.sp_Resennia_ConsultarPublicas")
             .ToListAsync(cancellationToken);
 
-    public async Task<ResenniaPublicaDto> ConsultarPublicaPorIdAsync(
+    public async Task<ResenniaPublicaDto?> ConsultarPublicaPorIdAsync(
         int idResennia, CancellationToken cancellationToken)
     {
         var resultados = await _context.Database.SqlQuery<ResenniaPublicaDto>(
                 $"EXEC VidaU.sp_Resennia_ConsultarPublicaPorId @idResennia = {idResennia}")
             .ToListAsync(cancellationToken);
-        return resultados.Single();
+        return resultados.SingleOrDefault();
     }
 
     /// <summary>

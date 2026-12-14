@@ -1,0 +1,57 @@
+@host = http://localhost:5120
+
+### 1. Registro público (el rol queda siempre como Estudiante)
+POST {{host}}/api/auth/registro
+Content-Type: application/json
+
+{
+  "nombre": "Prueba",
+  "apellidos": "Api",
+  "correo": "prueba.api@vidau.example",
+  "contrasena": "ClavePrueba123"
+}
+
+### 2. Login (guarda el token para las demás pruebas)
+# @name login
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{
+  "correo": "prueba.api@vidau.example",
+  "contrasena": "ClavePrueba123"
+}
+
+###
+@token = {{login.response.body.$.token}}
+
+### 3. Perfil (requiere token)
+GET {{host}}/api/auth/perfil
+Authorization: Bearer {{token}}
+
+### 4. Historial
+GET {{host}}/api/auth/historial?top=10
+Authorization: Bearer {{token}}
+
+### 5. Sin token: debe responder 401
+GET {{host}}/api/auth/perfil
+
+### 6. Estudiante intentando cambiar un rol: debe responder 403
+PUT {{host}}/api/auth/usuarios/1/rol
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "idRol": 1 }
+
+### 7. Cambio de contraseña propia
+PUT {{host}}/api/auth/contrasena
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "contrasenaActual": "ClavePrueba123",
+  "contrasenaNueva": "ClaveNueva12345"
+}
+
+### 8. Logout
+POST {{host}}/api/auth/logout
+Authorization: Bearer {{token}}

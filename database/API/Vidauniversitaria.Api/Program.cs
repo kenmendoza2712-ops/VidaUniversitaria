@@ -20,6 +20,7 @@ using Vidauniversitaria.Api.Services.Lecciones;
 using Vidauniversitaria.Api.Services.Matriculas;
 using Vidauniversitaria.Api.Services.Planes;
 using Vidauniversitaria.Api.Services.Profesores;
+using Vidauniversitaria.Api.Services.Reportes;
 using Vidauniversitaria.Api.Services.Resennias;
 using Vidauniversitaria.Api.Services.Roles;
 using Vidauniversitaria.Api.Services.SedeCarreras;
@@ -38,7 +39,7 @@ builder.Services.AddControllers(o => o.Conventions.Add(new AutorizacionPorRolCon
 
 builder.Services.AddOpenApi(o => o.AddDocumentTransformer<BearerOpenApiTransformer>());
 
-// Convierte el error SQL de registro inexistente (50002) en una respuesta HTTP 404.
+// Convierte errores SQL de negocio conocidos en respuestas HTTP coherentes.
 builder.Services.AddExceptionHandler<SqlExceptionHandler>();
 builder.Services.AddProblemDetails();
 
@@ -62,6 +63,7 @@ builder.Services.AddScoped<IPlanService, PlanService>();
 builder.Services.AddScoped<ICarreraService, CarreraService>();
 builder.Services.AddScoped<ICursoService, CursoService>();
 builder.Services.AddScoped<IProfesorService, ProfesorService>();
+builder.Services.AddScoped<IReporteService, ReporteService>();
 builder.Services.AddScoped<ISedeService, SedeService>();
 builder.Services.AddScoped<ISuscripcionService, SuscripcionService>();
 builder.Services.AddScoped<ILeccionService, LeccionService>();
@@ -109,7 +111,6 @@ builder.Services.AddAuthorizationBuilder()
     .SetFallbackPolicy(new AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build());
 
 builder.Services.AddScoped<ITokenService, TokenService>();
-builder.Services.AddScoped<IAuthService, AuthService>();
 var app = builder.Build();
 
 // Paso 4d: middleware en orden.

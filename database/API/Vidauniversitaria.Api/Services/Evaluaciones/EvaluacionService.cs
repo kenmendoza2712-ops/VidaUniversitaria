@@ -30,6 +30,13 @@ public sealed class EvaluacionService : IEvaluacionService
         return resultados;
     }
 
+    public Task<List<EvaluacionRespuestaDto>> ConsultarPublicasAsync(
+        int? idResennia,
+        CancellationToken cancellationToken) => _context.Database
+        .SqlQuery<EvaluacionRespuestaDto>(
+            $"EXEC VidaU.sp_Evaluacion_ConsultarPublicas @idResennia = {idResennia}")
+        .ToListAsync(cancellationToken);
+
     /// <summary>
     /// Obtiene una evaluación por su identificador.
     /// </summary>

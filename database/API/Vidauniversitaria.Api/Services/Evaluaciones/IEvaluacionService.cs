@@ -14,6 +14,11 @@ public interface IEvaluacionService
         int? idResennia,
         CancellationToken cancellationToken);
 
+    /// <summary>Consulta evaluaciones asociadas únicamente a reseñas visibles.</summary>
+    Task<List<EvaluacionRespuestaDto>> ConsultarPublicasAsync(
+        int? idResennia,
+        CancellationToken cancellationToken);
+
     /// <summary>
     /// Obtiene una evaluación por su identificador.
     /// </summary>

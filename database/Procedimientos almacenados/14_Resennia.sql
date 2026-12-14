@@ -194,3 +194,34 @@ BEGIN
     WHERE idResennia = @idResennia;
 END
 GO
+
+-- Las consultas públicas exponen solo reseñas visibles y omiten idEstudiante
+-- para no revelar la identidad del autor, incluso en reseñas anónimas.
+CREATE OR ALTER PROCEDURE VidaU.sp_Resennia_ConsultarPublicas
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    SELECT idResennia, idLeccion, Estado, EsAnonima,
+           NombreCurso, NombreProfesor, FechaResennia
+    FROM VidaU.Resennia
+    WHERE Estado = 'Visible'
+    ORDER BY FechaResennia DESC, idResennia DESC;
+END
+GO
+
+CREATE OR ALTER PROCEDURE VidaU.sp_Resennia_ConsultarPublicaPorId
+    @idResennia INT
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    SELECT idResennia, idLeccion, Estado, EsAnonima,
+           NombreCurso, NombreProfesor, FechaResennia
+    FROM VidaU.Resennia
+    WHERE idResennia = @idResennia AND Estado = 'Visible';
+
+    IF @@ROWCOUNT = 0
+        THROW 50002, 'La reseña visible indicada no existe.', 1;
+END
+GO

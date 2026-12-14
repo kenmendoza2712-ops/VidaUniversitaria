@@ -104,6 +104,11 @@ GRANT EXECUTE ON OBJECT::VidaU.sp_Usuario_Agregar TO app_user;
 GRANT EXECUTE ON OBJECT::VidaU.sp_Usuario_Consultar TO app_user;
 GRANT EXECUTE ON OBJECT::VidaU.sp_Usuario_ConsultarPorId TO app_user;
 GRANT EXECUTE ON OBJECT::VidaU.sp_Usuario_Eliminar TO app_user;
+GRANT EXECUTE ON OBJECT::VidaU.sp_Resennia_ConsultarPublicas TO app_user;
+GRANT EXECUTE ON OBJECT::VidaU.sp_Resennia_ConsultarPublicaPorId TO app_user;
+GRANT EXECUTE ON OBJECT::VidaU.sp_Evaluacion_ConsultarPublicas TO app_user;
+GRANT EXECUTE ON OBJECT::VidaU.sp_Suscripcion_ConsultarVigencia TO app_user;
+GRANT EXECUTE ON OBJECT::VidaU.sp_Profesor_ConsultarReputacion TO app_user;
 GO
 
 -- app_readonly conserva únicamente los procedimientos de consulta autorizados.
@@ -213,6 +218,14 @@ FROM (VALUES
     ('sp_Usuario_Eliminar')
 ) AS p(name);
 -- Resultado esperado: TotalProcedimientosApi = 95 y PuedeEjecutar = 95.
+SELECT p.name AS Procedimiento,
+       HAS_PERMS_BY_NAME('VidaU.' + p.name, 'OBJECT', 'EXECUTE') AS PuedeEjecutar
+FROM (VALUES ('sp_Resennia_ConsultarPublicas'),
+             ('sp_Resennia_ConsultarPublicaPorId'),
+             ('sp_Evaluacion_ConsultarPublicas'),
+             ('sp_Suscripcion_ConsultarVigencia'),
+             ('sp_Profesor_ConsultarReputacion')) AS p(name);
+-- Resultado esperado: 1 en los cinco procedimientos.
 SELECT HAS_PERMS_BY_NAME('VidaU.Usuario', 'OBJECT', 'INSERT') AS PuedeInsertarTabla,
        HAS_PERMS_BY_NAME('VidaU.Usuario', 'OBJECT', 'UPDATE') AS PuedeActualizarTabla,
        HAS_PERMS_BY_NAME('VidaU.Usuario', 'OBJECT', 'DELETE') AS PuedeEliminarTabla;

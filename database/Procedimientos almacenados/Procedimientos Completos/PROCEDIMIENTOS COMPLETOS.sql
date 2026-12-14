@@ -1929,6 +1929,36 @@ BEGIN
 END
 GO
 
+-- Las consultas públicas exponen solo reseñas visibles y omiten idEstudiante
+-- para no revelar la identidad del autor, incluso en reseñas anónimas.
+CREATE OR ALTER PROCEDURE VidaU.sp_Resennia_ConsultarPublicas
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    SELECT idResennia, idLeccion, Estado, EsAnonima,
+           NombreCurso, NombreProfesor, FechaResennia
+    FROM VidaU.Resennia
+    WHERE Estado = 'Visible'
+    ORDER BY FechaResennia DESC, idResennia DESC;
+END
+GO
+
+CREATE OR ALTER PROCEDURE VidaU.sp_Resennia_ConsultarPublicaPorId
+    @idResennia INT
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+SELECT idResennia, idLeccion, Estado, EsAnonima,
+           NombreCurso, NombreProfesor, FechaResennia
+    FROM VidaU.Resennia
+    WHERE idResennia = @idResennia AND Estado = 'Visible';
+
+    IF @@ROWCOUNT = 0
+        THROW 50002, 'La reseña visible indicada no existe.', 1;
+END
+GO
 /* "Evaluacion" */
  
 -- 1.Agrega una evaluación nueva a una reseña. Respeta FK_Evaluacion_Resennia y
@@ -2062,6 +2092,21 @@ BEGIN
 END
 GO
 
+-- Lectura pública limitada a evaluaciones de reseñas visibles.
+CREATE OR ALTER PROCEDURE VidaU.sp_Evaluacion_ConsultarPublicas
+    @idResennia INT = NULL
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    SELECT e.idEvaluacion, e.idResennia, e.Calificacion, e.Comentario
+    FROM VidaU.Evaluacion e
+    INNER JOIN VidaU.Resennia r ON r.idResennia = e.idResennia
+    WHERE r.Estado = 'Visible'
+      AND (@idResennia IS NULL OR r.idResennia = @idResennia)
+    ORDER BY e.idEvaluacion;
+END
+GO
 -- Nombre: VidaU.sp_Evaluacion_PromedioResennia
 -- Descripción: Calcula el promedio y la cantidad de evaluaciones de una reseña.
 -- Parámetro: @idResennia, identificador de la reseña.

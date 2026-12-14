@@ -134,6 +134,22 @@ BEGIN
 END
 GO
 
+-- Lectura pública limitada a evaluaciones de reseñas visibles.
+CREATE OR ALTER PROCEDURE VidaU.sp_Evaluacion_ConsultarPublicas
+    @idResennia INT = NULL
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    SELECT e.idEvaluacion, e.idResennia, e.Calificacion, e.Comentario
+    FROM VidaU.Evaluacion e
+    INNER JOIN VidaU.Resennia r ON r.idResennia = e.idResennia
+    WHERE r.Estado = 'Visible'
+      AND (@idResennia IS NULL OR r.idResennia = @idResennia)
+    ORDER BY e.idEvaluacion;
+END
+GO
+
 -- Nombre: VidaU.sp_Evaluacion_PromedioResennia
 -- Descripción: Calcula el promedio y la cantidad de evaluaciones de una reseña.
 -- Parámetro: @idResennia, identificador de la reseña.
